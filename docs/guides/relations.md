@@ -402,18 +402,40 @@ for _, post := range fkPosts {
 {% when 'rust' %}
 ### Querying Relations in Rust
 
-In the generated Rust client, `An5Client` registers `relation_map` metadata and
-`*WhereInput` structs support typed `ListRelationFilter` (`some` / `none` /
-`every`) and `RelationFilter` (`is` / `is_not`) relation filters, as well as
-foreign-key filters:
+In the generated Rust client, `An5Client` registers `relation_map` metadata, generated
+model structs include relation fields plus `count: Option<BTreeMap<String, i64>>`
+(`#[serde(rename = "_count")]`, `None` when omitted), `*FindManyArgs` / `*FindFirstArgs` /
+`*FindUniqueArgs` support `select` and `include` (including per-parent `skip`/`take`,
+nested `where`/`orderBy`, and filtered `_count`), and `*WhereInput` structs support typed
+`ListRelationFilter` (`some` / `none` / `every`) and `RelationFilter` (`is` / `is_not`):
 
 ```rust
+use serde_json::json;
+
+// Unique user with eager posts and filtered _count
+let user = db.user().find_unique(&UserFindUniqueArgs {
+    where_: Some(UserWhereInput {
+        id: Some(StringFilter { equals: Some(user_id), ..Default::default() }),
+        ..Default::default()
+    }),
+    include: Some(json!({
+        "posts": { "orderBy": { "createdAt": "desc" }, "take": 5 },
+        "_count": { "select": { "posts": { "where": { "published": true } } } }
+    })),
+    ..Default::default()
+}).await?;
+let published_count = user
+    .as_ref()
+    .and_then(|u| u.count.as_ref())
+    .and_then(|c| c.get("posts"))
+    .copied();
+
 // Users who have at least one published post
 let users = db.user().find_many(&UserFindManyArgs {
     where_: Some(UserWhereInput {
         posts: Some(ListRelationFilter {
             some: Some(Box::new(PostWhereInput {
-                published: Some(BoolFilter { equals: Some(true) }),
+                published: Some(BoolFilter { equals: Some(true), ..Default::default() }),
                 ..Default::default()
             })),
             ..Default::default()

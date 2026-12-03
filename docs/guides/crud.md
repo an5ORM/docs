@@ -649,6 +649,7 @@ db.user().delete(&UserFindUniqueArgs {
         id: Some(StringFilter { equals: user.id.clone(), ..Default::default() }),
         ..Default::default()
     }),
+    ..Default::default()
 }).await?;
 ```
 
