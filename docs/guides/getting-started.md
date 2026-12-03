@@ -142,6 +142,16 @@ DATABASE_URL=sqlite://./dev.db
 DATABASE_URL=googlesheets://spreadsheet_id?credentials=./service-account.json
 {% when 'nbase' %}
 DATABASE_URL=nbase://localhost:1307
+{% when 'qdrant' %}
+DATABASE_URL=qdrant://localhost:6333?collection=documents
+{% when 'chroma' %}
+DATABASE_URL=chroma://localhost:8000?collection=documents
+{% when 'pinecone' %}
+DATABASE_URL=pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret
+{% when 'weaviate' %}
+DATABASE_URL=weaviate://localhost:8080?className=Document
+{% when 'milvus' %}
+DATABASE_URL=milvus://localhost:19530?collection=documents
 {% endcase %}
 ```
 

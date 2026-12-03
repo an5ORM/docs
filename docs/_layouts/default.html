@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ page.title | default: "AN5 ORM Documentation" | escape }} | {{ site.title }}</title>
   <meta name="description" content="{{ page.description | default: site.description | escape }}">
-  <meta name="keywords" content="orm, typescript orm, python orm, dotnet orm, golang orm, rust orm, sql server, postgresql, mysql, sqlite, google sheets orm, nbase, vector search, ai agent, genkit">
+  <meta name="keywords" content="orm, typescript orm, python orm, dotnet orm, golang orm, rust orm, sql server, postgresql, mysql, sqlite, google sheets orm, nbase, qdrant, chroma, pinecone, weaviate, milvus, vector search, ai agent, genkit">
   <meta name="author" content="AN5 ORM Team">
   <meta name="theme-color" content="#0b0f19">
 
@@ -254,6 +254,11 @@
               <option value="sqlite" {% if active_provider == 'sqlite' %}selected{% endif %}>SQLite</option>
               <option value="googlesheets" {% if active_provider == 'googlesheets' %}selected{% endif %}>Google Sheets</option>
               <option value="nbase" {% if active_provider == 'nbase' %}selected{% endif %}>NBase</option>
+              <option value="qdrant" {% if active_provider == 'qdrant' %}selected{% endif %}>Qdrant</option>
+              <option value="chroma" {% if active_provider == 'chroma' %}selected{% endif %}>Chroma</option>
+              <option value="pinecone" {% if active_provider == 'pinecone' %}selected{% endif %}>Pinecone</option>
+              <option value="weaviate" {% if active_provider == 'weaviate' %}selected{% endif %}>Weaviate</option>
+              <option value="milvus" {% if active_provider == 'milvus' %}selected{% endif %}>Milvus</option>
             </select>
           </div>
         </div>

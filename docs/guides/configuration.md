@@ -25,7 +25,7 @@ module.exports = {
   // Database for db:push, db:pull, db:migrate:* and db:cleanup.
   // DATABASE_URL overrides this, so commit a development database here and
   // let CI set its own. Keep passwords in the environment.
-  connectionString: {% case provider %}{% when 'postgresql' %}"postgres://user:password@localhost:5432/mydb"{% when 'mysql' %}"mysql://user:password@localhost:3306/mydb"{% when 'sqlite' %}"sqlite://./dev.db"{% when 'googlesheets' %}"googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=..."{% when 'nbase' %}"nbase://localhost:1307"{% else %}"sqlserver://localhost:1433;database=mydb;user=sa;password=..."{% endcase %},
+  connectionString: {% case provider %}{% when 'postgresql' %}"postgres://user:password@localhost:5432/mydb"{% when 'mysql' %}"mysql://user:password@localhost:3306/mydb"{% when 'sqlite' %}"sqlite://./dev.db"{% when 'googlesheets' %}"googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=..."{% when 'nbase' %}"nbase://localhost:1307"{% when 'qdrant' %}"qdrant://localhost:6333?collection=documents"{% when 'chroma' %}"chroma://localhost:8000?collection=documents"{% when 'pinecone' %}"pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret"{% when 'weaviate' %}"weaviate://localhost:8080?className=Document"{% when 'milvus' %}"milvus://localhost:19530?collection=documents"{% else %}"sqlserver://localhost:1433;database=mydb;user=sa;password=..."{% endcase %},
 
   // Schema directory (default: 'an5Schema')
   schemaDir: "an5Schema",
@@ -88,11 +88,16 @@ The connection string scheme selects the database provider and determines allowe
 - `mysql://` or `mariadb://` &rarr; MySQL
 - `sqlite://` or `.sqlite`/`.db` path &rarr; SQLite
 - `googlesheets://` &rarr; Google Sheets
-- `nbase://` &rarr; NBase Vector Database
+- `nbase://` &rarr; NBase vector database
+- `qdrant://` &rarr; Qdrant vector database
+- `chroma://` &rarr; Chroma vector database
+- `pinecone://` &rarr; Pinecone vector database
+- `weaviate://` &rarr; Weaviate vector database
+- `milvus://` &rarr; Milvus vector database
 
 ```ini
 # Selected provider connection string
-DATABASE_URL={% case provider %}{% when 'postgresql' %}postgres://user:password@localhost:5432/mydb{% when 'mysql' %}mysql://user:password@localhost:3306/mydb{% when 'sqlite' %}sqlite:///path/to/database.db{% when 'googlesheets' %}googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=your-key{% when 'nbase' %}nbase://localhost:1307{% else %}sqlserver://localhost:1433;database=mydb;user=sa;password=yourpassword{% endcase %}
+DATABASE_URL={% case provider %}{% when 'postgresql' %}postgres://user:password@localhost:5432/mydb{% when 'mysql' %}mysql://user:password@localhost:3306/mydb{% when 'sqlite' %}sqlite:///path/to/database.db{% when 'googlesheets' %}googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=your-key{% when 'nbase' %}nbase://localhost:1307{% when 'qdrant' %}qdrant://localhost:6333?collection=documents{% when 'chroma' %}chroma://localhost:8000?collection=documents{% when 'pinecone' %}pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret{% when 'weaviate' %}weaviate://localhost:8080?className=Document{% when 'milvus' %}milvus://localhost:19530?collection=documents{% else %}sqlserver://localhost:1433;database=mydb;user=sa;password=yourpassword{% endcase %}
 ```
 
 ## Runtime Adapter Setup
@@ -118,7 +123,7 @@ In Python applications:
 import os
 from an5_adapter import create_an5_adapter
 
-conn_str = os.getenv("DATABASE_URL", "{% case provider %}{% when 'postgresql' %}postgres://user:pass@localhost:5432/db{% when 'sqlite' %}sqlite:///dev.db{% else %}sqlserver://localhost:1433;database=db{% endcase %}")
+conn_str = os.getenv("DATABASE_URL", "{% case provider %}{% when 'postgresql' %}postgres://user:pass@localhost:5432/db{% when 'sqlite' %}sqlite:///dev.db{% when 'nbase' %}nbase://localhost:1307{% when 'qdrant' %}qdrant://localhost:6333?collection=documents{% when 'chroma' %}chroma://localhost:8000?collection=documents{% when 'pinecone' %}pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret{% when 'weaviate' %}weaviate://localhost:8080?className=Document{% when 'milvus' %}milvus://localhost:19530?collection=documents{% else %}sqlserver://localhost:1433;database=db{% endcase %}")
 db = create_an5_adapter(conn_str)
 ```
 
@@ -129,7 +134,7 @@ In .NET (C#) applications:
 using an5Adapters.Dotnet;
 
 var connStr = Environment.GetEnvironmentVariable("DATABASE_URL")
-    ?? "{% case provider %}{% when 'postgresql' %}Host=localhost;Database=db{% when 'sqlite' %}Data Source=dev.db{% else %}Server=localhost;Database=db{% endcase %}";
+    ?? "{% case provider %}{% when 'postgresql' %}Host=localhost;Database=db{% when 'sqlite' %}Data Source=dev.db{% when 'nbase' %}nbase://localhost:1307{% when 'qdrant' %}qdrant://localhost:6333?collection=documents{% when 'chroma' %}chroma://localhost:8000?collection=documents{% when 'pinecone' %}pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret{% when 'weaviate' %}weaviate://localhost:8080?className=Document{% when 'milvus' %}milvus://localhost:19530?collection=documents{% else %}Server=localhost;Database=db{% endcase %}";
 var adapter = new An5Adapter(connStr);
 ```
 
@@ -163,7 +168,7 @@ use an5_adapters::An5Adapter;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let conn_str = std::env::var("DATABASE_URL")
-        .unwrap_or_else(|_| "{% case provider %}{% when 'postgresql' %}postgres://localhost/db{% when 'sqlite' %}sqlite://dev.db{% else %}sqlserver://localhost/db{% endcase %}".into());
+        .unwrap_or_else(|_| "{% case provider %}{% when 'postgresql' %}postgres://localhost/db{% when 'sqlite' %}sqlite://dev.db{% when 'nbase' %}nbase://localhost:1307{% when 'qdrant' %}qdrant://localhost:6333?collection=documents{% when 'chroma' %}chroma://localhost:8000?collection=documents{% when 'pinecone' %}pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret{% when 'weaviate' %}weaviate://localhost:8080?className=Document{% when 'milvus' %}milvus://localhost:19530?collection=documents{% else %}sqlserver://localhost/db{% endcase %}".into());
     let adapter = An5Adapter::connect(&conn_str).await?;
     Ok(())
 }

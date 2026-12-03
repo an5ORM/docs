@@ -1,7 +1,7 @@
 ---
 layout: default
 title: AN5 ORM Documentation - Type-Safe Database Access
-description: A modern, type-safe ORM for SQL Server, PostgreSQL, MySQL, SQLite, Google Sheets, and NBase
+description: A modern, type-safe ORM for SQL Server, PostgreSQL, MySQL, SQLite, Google Sheets, and dedicated vector databases (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus)
 ---
 
 {% assign code = page.docs_code | default: 'typescript' %}
@@ -158,13 +158,13 @@ Install the published package with `npm install @an5/orm`, then use the CLI tool
   </div>
   <div class="feature-card">
     <div class="feature-icon">🔗</div>
-    <h3>6 Providers</h3>
-    <p>Native adapters for PostgreSQL, SQL Server, MySQL, SQLite, Google Sheets, and NBase vector database.</p>
+    <h3>11 Providers</h3>
+    <p>Native adapters for PostgreSQL, SQL Server, MySQL, SQLite, Google Sheets, and six vector databases: NBase, Qdrant, Chroma, Pinecone, Weaviate and Milvus.</p>
   </div>
   <div class="feature-card">
     <div class="feature-icon">🔍</div>
     <h3>Vector Search</h3>
-    <p>Built-in semantic vector search with pgvector, SQL Server 2025, and NBase integration.</p>
+    <p>Built-in semantic vector search with pgvector, SQL Server 2025, and every dedicated vector database.</p>
   </div>
   <div class="feature-card">
     <div class="feature-icon">🤖</div>

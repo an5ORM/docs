@@ -28,7 +28,7 @@ Solutions to common issues with database connections, schema validation, and run
 
 ```ini
 # Valid connection format for {{ provider | capitalize }}
-DATABASE_URL={% case provider %}{% when 'postgresql' %}postgres://user:password@localhost:5432/dbname?sslmode=disable{% when 'sqlserver' %}sqlserver://localhost:1433;database=mydb;user=sa;password=yourpassword;trustServerCertificate=true{% when 'mysql' %}mysql://user:password@localhost:3306/mydb{% when 'sqlite' %}sqlite:///absolute/path/to/database.db{% when 'googlesheets' %}googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=...{% when 'nbase' %}nbase://localhost:1307?token=secret{% endcase %}
+DATABASE_URL={% case provider %}{% when 'postgresql' %}postgres://user:password@localhost:5432/dbname?sslmode=disable{% when 'sqlserver' %}sqlserver://localhost:1433;database=mydb;user=sa;password=yourpassword;trustServerCertificate=true{% when 'mysql' %}mysql://user:password@localhost:3306/mydb{% when 'sqlite' %}sqlite:///absolute/path/to/database.db{% when 'googlesheets' %}googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=...{% when 'nbase' %}nbase://localhost:1307?token=secret{% when 'qdrant' %}qdrant://localhost:6333?collection=documents&apiKey=secret{% when 'chroma' %}chroma://localhost:8000?collection=documents{% when 'pinecone' %}pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret{% when 'weaviate' %}weaviate://localhost:8080?className=Document&apiKey=secret{% when 'milvus' %}milvus://localhost:19530?collection=documents&token=root:Milvus{% endcase %}
 ```
 
 {% case provider %}
@@ -54,7 +54,25 @@ DATABASE_URL={% case provider %}{% when 'postgresql' %}postgres://user:password@
 - Ensure private key newlines (`\n`) in `.env` are URL-encoded or preserved properly.
 {% when 'nbase' %}
 **NBase specific notes:**
-- Verify NBase vector daemon is running and listening on port 1307.
+- Verify the NBase vector daemon is running and listening on port 1307.
+{% when 'qdrant' %}
+**Qdrant specific notes:**
+- Verify Qdrant is running on port 6333; a collection is created on first use when one is missing.
+- An `apiKey` in the connection string is sent as the `api-key` header.
+{% when 'chroma' %}
+**Chroma specific notes:**
+- Verify Chroma is running on port 8000. The client addresses collections through the tenant and database in the connection string (`default_tenant` / `default_database`).
+{% when 'pinecone' %}
+**Pinecone specific notes:**
+- Pinecone is reached over HTTPS, so the host is the index service name rather than `localhost`.
+- An `apiKey` in the connection string is sent as the `api-key` header; `namespace` selects the index namespace.
+{% when 'weaviate' %}
+**Weaviate specific notes:**
+- Verify Weaviate is ready on port 8080 (`/v1/.well-known/ready` answers when it is).
+- The collection is the GraphQL class name, passed as `className` in the connection string.
+{% when 'milvus' %}
+**Milvus specific notes:**
+- Verify Milvus is running on port 19530. `token` carries `username:password`, and `dbName` selects a non-default database.
 {% endcase %}
 
 ---

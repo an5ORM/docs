@@ -11,7 +11,8 @@ an5 ORM supports transactions to ensure data consistency when performing multipl
 {% assign code = page.docs_code | default: 'typescript' %}
 {% assign provider = page.docs_provider | default: 'sqlite' %}
 {% assign tx_supported = true %}
-{% if provider == 'nbase' or provider == 'googlesheets' %}{% assign tx_supported = false %}{% endif %}
+{% if provider == 'googlesheets' %}{% assign tx_supported = false %}{% endif %}
+{% if provider == 'nbase' or provider == 'qdrant' or provider == 'chroma' or provider == 'pinecone' or provider == 'weaviate' or provider == 'milvus' %}{% assign tx_supported = false %}{% endif %}
 
 {% if tx_supported %}
 <p class="guide-note">
@@ -28,6 +29,8 @@ an5 ORM supports transactions to ensure data consistency when performing multipl
   <strong>Notice:</strong> Multi-statement ACID transactions are not supported on <strong>{{ provider | capitalize }}</strong>.
   {% if provider == 'nbase' %}
   NBase is a specialized vector store optimized for high-throughput similarity indexing rather than transactional relational storage.
+  {% elsif provider == 'qdrant' or provider == 'chroma' or provider == 'pinecone' or provider == 'weaviate' or provider == 'milvus' %}
+  {{ provider | capitalize }} is a vector store: writes are per-vector upserts and there is no multi-statement transaction spanning them.
   {% elsif provider == 'googlesheets' %}
   The Google Sheets adapter performs atomic batch row updates via the Google Sheets REST API, but does not provide multi-step rollback transactions.
   {% endif %}

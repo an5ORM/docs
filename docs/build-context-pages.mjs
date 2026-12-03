@@ -1,7 +1,22 @@
 import fs from 'node:fs';
 
 export const languages = {typescript: 'TypeScript', python: 'Python', dotnet: '.NET (C#)', golang: 'Go', rust: 'Rust', java: 'Java', kotlin: 'Kotlin', swift: 'Swift'};
-export const providers = {sqlserver: 'SQL Server', postgresql: 'PostgreSQL', mysql: 'MySQL', sqlite: 'SQLite', googlesheets: 'Google Sheets', nbase: 'NBase'};
+// The six relational/serverless backends plus every vector database an5 speaks
+// to. A provider listed here gets a route under /{code}/{provider}/, so the
+// header selector and the chooser script must know it too.
+export const providers = {
+  sqlserver: 'SQL Server',
+  postgresql: 'PostgreSQL',
+  mysql: 'MySQL',
+  sqlite: 'SQLite',
+  googlesheets: 'Google Sheets',
+  nbase: 'NBase',
+  qdrant: 'Qdrant',
+  chroma: 'Chroma',
+  pinecone: 'Pinecone',
+  weaviate: 'Weaviate',
+  milvus: 'Milvus',
+};
 
 // Generate ordinary Jekyll pages so shared links and refreshes work on Pages.
 const output = 'docs/context-pages';

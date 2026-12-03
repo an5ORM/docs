@@ -20,6 +20,7 @@ an5 ORM supports relations between models using foreign keys and declarative sch
   {% when 'mysql' %}MySQL (InnoDB) enforces foreign keys with automatic index creation on referenced columns.
   {% when 'googlesheets' %}The Google Sheets adapter resolves relations by cross-referencing matching ID columns across individual sheet tabs in memory.
   {% when 'nbase' %}NBase is a neural vector store without native relational foreign keys. When using NBase alongside a relational database, store foreign keys and metadata in your relational tables while referencing vector IDs.
+  {% when 'qdrant', 'chroma', 'pinecone', 'weaviate', 'milvus' %}{{ provider | capitalize }} stores vectors and their metadata, not relational rows. Keep foreign keys in your relational tables and reference the vector ids from them; a vector search only returns the hits themselves.
   {% endcase %}
 </p>
 

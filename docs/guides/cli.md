@@ -255,7 +255,7 @@ Configure database connection and LLM keys in `.env`:
 
 ```ini
 # Database Connection (Active: {{ provider | capitalize }})
-DATABASE_URL={% case provider %}{% when 'postgresql' %}postgres://user:password@localhost:5432/mydb{% when 'mysql' %}mysql://user:password@localhost:3306/mydb{% when 'sqlite' %}sqlite:///path/to/database.db{% when 'googlesheets' %}googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=your-key{% when 'nbase' %}nbase://localhost:1307{% else %}sqlserver://localhost:1433;database=mydb;user=sa;password=yourpassword{% endcase %}
+DATABASE_URL={% case provider %}{% when 'postgresql' %}postgres://user:password@localhost:5432/mydb{% when 'mysql' %}mysql://user:password@localhost:3306/mydb{% when 'sqlite' %}sqlite:///path/to/database.db{% when 'googlesheets' %}googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=your-key{% when 'nbase' %}nbase://localhost:1307{% when 'qdrant' %}qdrant://localhost:6333?collection=documents{% when 'chroma' %}chroma://localhost:8000?collection=documents{% when 'pinecone' %}pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret{% when 'weaviate' %}weaviate://localhost:8080?className=Document{% when 'milvus' %}milvus://localhost:19530?collection=documents{% else %}sqlserver://localhost:1433;database=mydb;user=sa;password=yourpassword{% endcase %}
 
 # LLM Provider for automated commit messages & docs
 LLM_PROVIDER=openai

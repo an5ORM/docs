@@ -1,7 +1,7 @@
 {% assign code = page.docs_code | default: 'typescript' %}
 {% assign provider = page.docs_provider | default: 'sqlite' %}
 {% assign queries_available = true %}
-{% if provider == 'nbase' %}{% assign queries_available = false %}{% endif %}
+{% if provider == 'nbase' or provider == 'qdrant' or provider == 'chroma' or provider == 'pinecone' or provider == 'weaviate' or provider == 'milvus' %}{% assign queries_available = false %}{% endif %}
 {% if provider == 'mysql' and code != 'typescript' %}{% assign queries_available = false %}{% endif %}
 {% if provider == 'googlesheets' and code != 'typescript' %}{% assign queries_available = false %}{% endif %}
 
@@ -18,6 +18,6 @@
 </p>
 {% else %}
 <p class="guide-warning">
-  <strong>Notice:</strong> A verified relational-query example for <strong>{{ code | capitalize }} + {{ provider | capitalize }}</strong> is not available. Please choose another combination from the header above. NBase is a vector store; see <a href="{{ '/' | append: code | append: '/' | append: provider | append: '/guides/vector-search/' | relative_url }}">Vector Search</a> for its supported API.
+  <strong>Notice:</strong> A verified relational-query example for <strong>{{ code | capitalize }} + {{ provider | capitalize }}</strong> is not available. Please choose another combination from the header above. {{ provider | capitalize }} is a vector store; see <a href="{{ '/' | append: code | append: '/' | append: provider | append: '/guides/vector-search/' | relative_url }}">Vector Search</a> for its supported API.
 </p>
 {% endif %}

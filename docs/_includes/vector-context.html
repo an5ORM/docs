@@ -1,6 +1,24 @@
 {% assign code = page.docs_code | default: 'typescript' %}
 {% assign provider = page.docs_provider | default: 'sqlite' %}
 
+{% comment %}
+The six vector databases share one property: the connection string points at a
+vector store rather than a relational database, so a search runs there instead
+of against a table. The URL below is what each snippet on this page opens.
+{% endcomment %}
+{% assign vector_only = false %}
+{% if provider == 'nbase' or provider == 'qdrant' or provider == 'chroma' or provider == 'pinecone' or provider == 'weaviate' or provider == 'milvus' %}
+  {% assign vector_only = true %}
+  {% case provider %}
+  {% when 'nbase' %}{% assign vector_url = 'nbase://localhost:1307' %}
+  {% when 'qdrant' %}{% assign vector_url = 'qdrant://localhost:6333?collection=documents' %}
+  {% when 'chroma' %}{% assign vector_url = 'chroma://localhost:8000?collection=documents' %}
+  {% when 'pinecone' %}{% assign vector_url = 'pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret' %}
+  {% when 'weaviate' %}{% assign vector_url = 'weaviate://localhost:8080?className=Document' %}
+  {% when 'milvus' %}{% assign vector_url = 'milvus://localhost:19530?collection=documents' %}
+  {% endcase %}
+{% endif %}
+
 {% if provider == 'postgresql' %}
 <p class="guide-note">
   <strong>PostgreSQL note:</strong> Enable pgvector and store embeddings in a vector column with the same dimension as the query. Native search requires a compatible column; otherwise the runtime falls back to scanning rows in memory.
@@ -9,9 +27,9 @@
 <p class="guide-note">
   <strong>SQL Server note:</strong> Native search requires SQL Server 2025 VECTOR_DISTANCE and compatible embeddings. Earlier versions use the in-memory fallback.
 </p>
-{% elsif provider == 'nbase' %}
+{% elsif vector_only %}
 <p class="guide-note">
-  <strong>NBase note:</strong> NBase vector integration is documented for the TypeScript runtime. The examples below use an NBase-only adapter; no relational table is required.
+  <strong>{{ provider }} note:</strong> {{ provider }} is a vector store: the connection string points at it directly, a search runs there, and the hits come back with a <code>distance</code>. Configure the adapter with <code>{{ vector_url }}</code>. Paired with a relational connection string, the same <code>vectorSearch</code> call keeps the rows in your table and hydrates each hit from them.
 </p>
 {% elsif provider == 'sqlite' %}
 <p class="guide-note">
@@ -24,21 +42,26 @@
 {% endif %}
 
 {% assign unavailable = false %}
-{% if provider == 'nbase' and code != 'typescript' %}{% assign unavailable = true %}{% endif %}
-{% if provider == 'googlesheets' %}{% assign unavailable = true %}{% endif %}
-{% if provider == 'mysql' and code != 'typescript' %}{% assign unavailable = true %}{% endif %}
+{% assign unavailable_reason = '' %}
+{% if provider == 'googlesheets' %}{% assign unavailable = true %}{% assign unavailable_reason = 'The Google Sheets adapter evaluates queries over sheet rows; it has no vector store behind it.' %}{% endif %}
+{% if provider == 'mysql' and code != 'typescript' %}{% assign unavailable = true %}{% assign unavailable_reason = 'The TypeScript runtime is the only one with a MySQL adapter.' %}{% endif %}
+{% if vector_only and code == 'swift' %}
+{% assign unavailable = true %}
+{% assign unavailable_reason = 'The Swift package parses vector connection strings (`HttpVectorStoreClient.fromConnectionString`) and reports which backend an adapter should reach; it makes no HTTP calls of its own.' %}
+{% endif %}
 
 {% if unavailable %}
 <p class="guide-warning">
-  <strong>Notice:</strong> A verified vector-search example for <strong>{{ code | capitalize }} + {{ provider | capitalize }}</strong> is not available. Please choose another combination from the header above; do not assume another runtime's API applies.
+  <strong>Notice:</strong> A verified vector-search example for <strong>{{ code | capitalize }} + {{ provider | capitalize }}</strong> is not available. {{ unavailable_reason }} Please choose another combination from the header above; do not assume another runtime's API applies.
 </p>
 {% else %}
 <p>Generate the Document model client first and configure its adapter for the selected provider. The snippets assume an initialized runtime table client named <code>table</code> (or a generated TypeScript client named <code>db</code>) and a query embedding with the same dimension as stored embeddings.</p>
 
 {% case code %}
 {% when 'typescript' %}
-<pre><code class="language-typescript">{% if provider == 'nbase' %}import { createAn5Adapter } from '@an5/adapters';
-const db = createAn5Adapter({ connectionString: 'nbase://localhost:1307' });
+<pre><code class="language-typescript">{% if vector_only %}import { createAn5Adapter } from '@an5/adapters';
+
+const db = createAn5Adapter({ connectionString: '{{ vector_url }}' });
 await db.$connect();
 const results = await db.table('Document').vectorSearch({
 {% else %}const results = await db.document.vectorSearch({
@@ -48,21 +71,45 @@ const results = await db.table('Document').vectorSearch({
   distanceMetric: 'cosine'
 });</code></pre>
 {% when 'python' %}
-<pre><code class="language-python">results = table.vector_search(
+<pre><code class="language-python">{% if vector_only %}from an5_adapter import create_an5_adapter
+
+db = create_an5_adapter("{{ vector_url }}")
+results = db.table("Document").vector_search(
     vector=query_embedding,
     take=10,
     vector_field="embedding",
     distance_metric="cosine",
-)</code></pre>
+)
+{% else %}results = table.vector_search(
+    vector=query_embedding,
+    take=10,
+    vector_field="embedding",
+    distance_metric="cosine",
+)
+{% endif %}</code></pre>
 {% when 'dotnet' %}
-<pre><code class="language-csharp">var results = table.VectorSearch(
+<pre><code class="language-csharp">{% if vector_only %}var store = An5Adapters.Vector.HttpVectorStoreClient.FromConnectionString("{{ vector_url }}");
+var healthy = await store.HealthAsync();
+var hits = await store.SearchAsync(queryEmbedding, k: 10, distanceMetric: "cosine");
+{% else %}var results = table.VectorSearch(
     vector: queryEmbedding,
     take: 10,
     vectorField: "embedding",
     distanceMetric: "cosine"
-);</code></pre>
+);
+{% endif %}</code></pre>
 {% when 'golang' %}
-<pre><code class="language-go">// table is an adapter TableClient; ctx is a context.Context.
+<pre><code class="language-go">{% if vector_only %}import "an5adapters/vector"
+
+store, err := vector.CreateVectorStore("{{ vector_url }}")
+if err != nil {
+    return err
+}
+hits, err := store.Search(ctx, queryEmbedding, &amp;vector.SearchOptions{
+    K:              10,
+    DistanceMetric: "cosine",
+})
+{% else %}// table is an adapter TableClient; ctx is a context.Context.
 // Import the adapter package as an5adapters.
 results, err := table.VectorSearch(ctx, &amp;an5adapters.VectorSearchArgs{
     Vector: queryEmbedding,
@@ -72,20 +119,33 @@ results, err := table.VectorSearch(ctx, &amp;an5adapters.VectorSearchArgs{
 })
 if err != nil {
     return err
-}</code></pre>
+}
+{% endif %}</code></pre>
 {% when 'java' %}
-<pre><code class="language-java">List&lt;Map&lt;String, Object&gt;&gt; results = table.vectorSearch(
+<pre><code class="language-java">{% if vector_only %}import an5.adapters.vector.VectorStoreProvider;
+
+VectorStoreProvider store = VectorStoreProvider.fromConnectionString("{{ vector_url }}");
+boolean healthy = store.health();
+String hits = store.searchRaw(queryEmbedding, 10, "cosine");
+{% else %}List&lt;Map&lt;String, Object&gt;&gt; results = table.vectorSearch(
     queryEmbedding, 10, null, "embedding", "cosine"
-);</code></pre>
+);
+{% endif %}</code></pre>
 {% when 'kotlin' %}
-<pre><code class="language-kotlin">import an5.adapters.DistanceMetric
+<pre><code class="language-kotlin">{% if vector_only %}import an5.adapters.VectorProviders
+
+val store = VectorProviders.connect("{{ vector_url }}")
+val healthy = store.health()
+val hits = store.searchRaw(queryEmbedding, 10, "cosine")
+{% else %}import an5.adapters.DistanceMetric
 
 val results = table.vectorSearch(
     vector = queryEmbedding,
     take = 10,
     vectorField = "embedding",
     metric = DistanceMetric.COSINE,
-)</code></pre>
+)
+{% endif %}</code></pre>
 {% when 'swift' %}
 <pre><code class="language-swift">let results = try table.vectorSearch(
     queryEmbedding,
@@ -94,7 +154,15 @@ val results = table.vectorSearch(
     metric: .cosine
 )</code></pre>
 {% when 'rust' %}
-<pre><code class="language-rust">use an5_adapters::VectorSearchArgs;
+<pre><code class="language-rust">{% if vector_only %}use an5_adapters::{HttpVectorClient, VectorSearchOptions, VectorStoreProvider};
+
+let store = HttpVectorClient::from_connection_string("{{ vector_url }}")?;
+let hits = store.search(&amp;query_embedding, &amp;VectorSearchOptions {
+    k: Some(10),
+    distance_metric: Some("cosine".into()),
+    ..Default::default()
+})?;
+{% else %}use an5_adapters::VectorSearchArgs;
 
 let results = table.vector_search(&amp;VectorSearchArgs {
     vector: query_embedding,
@@ -102,8 +170,9 @@ let results = table.vector_search(&amp;VectorSearchArgs {
     vector_field: "embedding".into(),
     distance_metric: "cosine".into(),
     ..Default::default()
-}).await?;</code></pre>
-<p>Use the adapter source in <code>an5Adapters/rust</code> as a local Cargo path dependency until registry availability is verified.</p>
+}).await?;
+{% endif %}</code></pre>
+<p>Add the crate with <code>cargo add an5-adapters</code>; the vector clients come from the same crate.</p>
 {% endcase %}
+<p>Advanced vector-store and relation examples are available in the <a href="{{ '/typescript/' | append: provider | append: '/guides/vector-search/' | relative_url }}">TypeScript reference</a>.</p>
 {% endif %}
-{% if code != 'typescript' %}<p>Advanced NBase and relation examples are available in the <a href="{{ '/typescript/' | append: provider | append: '/guides/vector-search/' | relative_url }}">TypeScript reference</a>.</p>{% endif %}

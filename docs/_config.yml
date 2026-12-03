@@ -1,5 +1,5 @@
 title: "an5 ORM"
-description: "A modern, type-safe ORM for SQL Server, PostgreSQL, MySQL, SQLite, Google Sheets, and NBase"
+description: "A modern, type-safe ORM for SQL Server, PostgreSQL, MySQL, SQLite, Google Sheets, and dedicated vector databases (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus)"
 url: "https://an5orm.github.io"
 baseurl: "/docs"
 google_site_verification: "YPl9-lLljuNKiIdvvjlQomRtiXDxEnY8twmu1QIPFis"
