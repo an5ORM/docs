@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Database Providers
-description: Complete guide for all supported AN5 ORM database and vector providers including PostgreSQL, SQL Server, MySQL, SQLite, Google Sheets, and dedicated vector databases (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus).
+description: "Complete guide for all supported AN5 ORM database and vector providers: PostgreSQL, SQL Server, MySQL, SQLite, Google Sheets, NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus."
 ---
 
 {% assign code = page.docs_code | default: 'typescript' %}
@@ -142,6 +142,39 @@ DATABASE_URL=weaviate://localhost:8080?className=Article&apiKey=secret
 # Milvus / Zilliz Cloud
 DATABASE_URL=milvus://localhost:19530?collection=articles&token=root:Milvus&dbName=default
 ```
+
+### Provider Defaults
+
+Each engine speaks its own REST dialect behind the same client. What differs
+between them is the auth header, where health is probed, and the path that runs
+a search:
+
+| Provider | Auth header | Health probe | Search call |
+|---|---|---|---|
+| **NBase** | `Authorization: Bearer <token>` | `GET /health` | `POST /api/search` |
+| **Qdrant** | `api-key: <apiKey>` | `GET /healthz` | `POST /collections/{collection}/points/search` |
+| **Chroma** | `Authorization: Bearer <token>` | `GET /api/v2/heartbeat` | `POST /api/v2/tenants/{tenant}/databases/{database}/collections/{id}/query` |
+| **Pinecone** | `api-key: <apiKey>` | `POST /describe_index_stats` | `POST /query` |
+| **Weaviate** | `Authorization: Bearer <apiKey>` | `GET /v1/.well-known/ready` | `POST /v1/graphql` (`nearVector`) |
+| **Milvus** | `Authorization: Bearer <token>` | `POST /v2/vectordb/collections/list` | `POST /v2/vectordb/entities/search` |
+
+Details worth knowing before you pick one:
+
+* **NBase** takes `token` for auth and `method` (`hnsw`, `lsh`, `knn`) to choose
+  the index. Vector ids are `uint64`, so an5 maps `Model:id` onto the same
+  63-bit FNV-1a hash in every runtime and keeps the original id in the vector
+  metadata.
+* **Qdrant** stores points in a `collection`; a missing collection is created on
+  first write, and a point's `score` is returned as `distance`.
+* **Chroma** addresses collections through `tenant` and `database`
+  (`default_tenant` / `default_database` unless you pass your own) and resolves
+  the collection's uuid once, then reuses it.
+* **Pinecone** is reached over HTTPS at the index service host, so there is no
+  `localhost` default; `namespace` scopes upserts and queries.
+* **Weaviate** takes the collection as a GraphQL class name (`className`, or
+  `collection`) and searches with `nearVector`.
+* **Milvus** sends `token` as `username:password` (or an API key) and `dbName`
+  selects a non-default database.
 
 ### Features & Capabilities
 * **Unified REST Clients**: Zero third-party SDK dependencies across all runtimes (TypeScript, Python, .NET, Go, Rust, Java, Kotlin, Swift).

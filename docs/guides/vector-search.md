@@ -42,7 +42,7 @@ table into memory.
 
 ## TypeScript reference across backends
 
-The following sections cover all TypeScript backends, including optional NBase integration. Use the selected-provider example above as your starting point.
+The following sections cover all TypeScript backends, including all six dedicated vector databases (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus). Use the selected-provider example above as your starting point.
 
 ## Setup
 
@@ -275,37 +275,65 @@ The vector database provider suite is natively supported across all AN5 language
 
 - **Python**:
   ```python
-  from an5_adapters import create_an5_adapter
+  from an5_adapter import create_an5_adapter
+
   db = create_an5_adapter("qdrant://localhost:6333?collection=documents")
   hits = db.table("Document").vector_search(vector=query_embedding, take=5)
   ```
 - **Go**:
   ```go
   import "an5adapters/vector"
+
   store, err := vector.CreateVectorStore("pinecone://index.region.pinecone.io?apiKey=...")
-  hits, err := store.Search(ctx, queryEmbedding, 5, "cosine")
+  if err != nil {
+      return err
+  }
+  hits, err := store.Search(ctx, queryEmbedding, &vector.SearchOptions{
+      K:              5,
+      DistanceMetric: "cosine",
+  })
   ```
 - **Rust**:
   ```rust
-  use an5_adapters::vector::HttpVectorClient;
-  let client = HttpVectorClient::from_url("chroma://localhost:8000?collection=docs")?;
-  let hits = client.search(&query_embedding, 5, "cosine")?;
+  use an5_adapters::{HttpVectorClient, VectorSearchOptions, VectorStoreProvider};
+
+  let store = HttpVectorClient::from_connection_string("chroma://localhost:8000?collection=docs")?;
+  let hits = store.search(&query_embedding, &VectorSearchOptions {
+      k: Some(5),
+      ..Default::default()
+  })?;
   ```
-- **Java / Kotlin**:
+- **Java**:
   ```java
   import an5.adapters.vector.VectorStoreProvider;
-  VectorStoreProvider store = VectorStoreProvider.fromUrl("milvus://localhost:19530?collection=docs");
-  boolean ok = store.health();
+
+  VectorStoreProvider store = VectorStoreProvider.fromConnectionString("milvus://localhost:19530?collection=docs");
+  boolean healthy = store.health();
+  String hits = store.searchRaw(queryEmbedding, 5, "cosine");
+  ```
+- **Kotlin**:
+  ```kotlin
+  import an5.adapters.VectorProviders
+
+  val store = VectorProviders.connect("milvus://localhost:19530?collection=docs")
+  val healthy = store.health()
+  val hits = store.searchRaw(queryEmbedding, 5, "cosine")
   ```
 - **.NET (C#)**:
   ```csharp
-  var store = An5Adapters.Vector.VectorStoreProvider.FromUrl("weaviate://localhost:8080?className=Doc");
-  var hits = await store.SearchAsync(queryEmbedding, take: 5);
+  var store = An5Adapters.Vector.HttpVectorStoreClient.FromConnectionString("weaviate://localhost:8080?className=Doc");
+  var healthy = await store.HealthAsync();
+  var hits = await store.SearchAsync(queryEmbedding, k: 5);
   ```
 - **Swift**:
   ```swift
-  let store = try VectorStoreProvider.from(url: "qdrant://localhost:6333?collection=docs")
-  let hits = try await store.search(queryEmbedding, take: 5)
+  import An5Adapters
+
+  // Swift parses the connection string and reports the backend an adapter
+  // should reach; the HTTP calls belong to the runtime that owns them.
+  let store = try HttpVectorStoreClient.fromConnectionString("qdrant://localhost:6333?collection=docs")
+  store.provider // .qdrant
+  store.endpoint // "http://localhost:6333"
   ```
 
 

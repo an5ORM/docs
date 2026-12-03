@@ -428,6 +428,16 @@ var revenue = db.Order.QueryRaw(
     new Dictionary<string, object> { ["min"] = 10 });
 ```
 
+- **Hand-written pagination stays dialect-aware.** `OFFSET ... FETCH NEXT` is
+  MSSQL's syntax and it rejects parameters, so the page numbers are inlined
+  there; SQLite and PostgreSQL take `LIMIT ... OFFSET`:
+
+```csharp
+var page = db.User.FindMany(
+    "email LIKE @email ORDER BY createdAt DESC {% if provider == 'sqlserver' %}OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY{% else %}LIMIT 10 OFFSET 20{% endif %}",
+    new Dictionary<string, object> { ["email"] = "%@example.com%" });
+```
+
 {% endif %}
 
 {% if code == "golang" %}
