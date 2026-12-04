@@ -55,7 +55,9 @@ npm run db:push
 
 ### 3. Schema Pull (`db:pull`)
 
-Introspects an existing relational database and reverse-engineers `.an5` model files:
+Introspects an existing SQL Server or SQLite database and reverse-engineers `.an5`
+model files (tables, indexes, defaults, and views). Other providers are refused by
+name before any catalog query runs:
 
 ```bash
 npm run db:pull
