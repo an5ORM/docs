@@ -69,6 +69,13 @@ await agent.executeTool('schema', {
 
 Work with SQL queries.
 
+Generated SQL is dialect-aware: `mssql`/`tsql`, `postgres`/`postgresql`, `mysql` and
+`sqlite` are all supported. The dialect comes from `ToolContext.connectionString` when
+one is set, otherwise it is read off the SQL you pass in, defaulting to `mssql`.
+`generate` also grounds itself in the project `.an5` schema at `ToolContext.schemaPath`
+— it resolves `@@map` physical table names and `@relation` foreign-key joins rather than
+guessing them — so set `schemaPath` if you want joins that match your schema.
+
 ### Actions
 
 | Action | Description | Required Params |
@@ -112,6 +119,11 @@ await agent.executeTool('query', {
 ## database
 
 Database operations.
+
+`describe` looks in the `.an5` schema first (and in the generated client metadata when no
+`schemaPath` is set), reporting `source: 'schema'`; only an unknown table falls through to
+live introspection. Live introspection covers SQLite, MSSQL, PostgreSQL and MySQL and
+returns an `indexes` array next to `columns`.
 
 ### Actions
 

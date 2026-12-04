@@ -169,7 +169,7 @@ Install the published package with `npm install @an5/orm`, then use the CLI tool
   <div class="feature-card">
     <div class="feature-icon">🤖</div>
     <h3>AI Agent & MCP</h3>
-    <p>7 intelligent tools for natural language database queries and VS Code MCP server.</p>
+    <p>8 intelligent tools for natural language database queries and VS Code MCP server.</p>
   </div>
   <div class="feature-card">
     <div class="feature-icon">🔄</div>
