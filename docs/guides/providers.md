@@ -22,7 +22,7 @@ AN5 ORM supports relational databases, Google Sheets serverless tables, and 6 de
 
 | Provider | Protocol | Dialect | Pagination | Parameters | Vector Search | CLI Push / Pull / Migrate |
 |---|---|---|---|---|---|---|
-| **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:migrate` |
+| **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate` |
 | **SQL Server** | `sqlserver://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate` |
 | **MySQL** | `mysql://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?` | In-memory fallback | `db:push` |
 | **SQLite** | `sqlite://`, `.db`, `.sqlite` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate` |
@@ -45,6 +45,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/dbname
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Parameters**: Placeholder `%s` in Python, `$1, $2` in native drivers.
 * **Types**: Supports `INTEGER`, `BIGINT`, `TEXT`, `VARCHAR`, `BOOLEAN`, `TIMESTAMP WITH TIME ZONE`, `JSONB`, `BYTEA`.
+* **Schema Tools**: Full support for `db:push`, `db:pull`, and `db:migrate:*` across tables, indexes, unique constraints (`map:`), defaults, non-default schemas (`@@schema`), extension types (`VECTOR(n)`), and views.
 * **Vector Search**: Native integration with `pgvector` extension. Cosine distance (`<=>`), L2 distance (`<->`), and inner product (`<#>`).
 
 ---
