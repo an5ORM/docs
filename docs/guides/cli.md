@@ -28,7 +28,7 @@ npm run <command>
 
 ### 1. Code Generation (`generate`)
 
-Parses `.an5` schemas in `an5Schema/` and generates type-safe clients across all 5 target languages:
+Parses `.an5` schemas in `an5Schema/` and generates type-safe clients across all 8 target languages:
 
 ```bash
 # Generate all clients (TypeScript, Python, .NET, Go, Rust, Java, Kotlin, Swift)
@@ -42,7 +42,10 @@ an5Client/
 ├── python/         # Python dataclasses (an5_client.py, an5_metadata.py)
 ├── dotnet/         # .NET entity classes and An5DbContext
 ├── golang/         # Go structs and TableClient[T]
-└── rust/           # Rust models and client crate
+├── rust/           # Rust models and client crate
+├── java/           # Java entities, filters and An5DbContext
+├── kotlin/         # Kotlin entities, filter DSL and An5Db
+└── swift/          # Swift models and An5Db
 ```
 
 ### 2. Schema Push (`db:push`)

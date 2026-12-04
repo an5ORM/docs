@@ -146,9 +146,9 @@ and start **AN5 ORM**.
 
 If it does not appear — an older build, or an editor such as Cursor or VSCodium
 that predates the API — run **AN5: Install MCP Server**. It writes the entry into
-the open workspace with the extension path already resolved, choosing between
-`.mcp.json` (portable) and `.vscode/mcp.json`. Your other servers are preserved,
-and a config file it cannot parse is reported rather than overwritten.
+the open workspace with the extension path already resolved, as a portable
+`.mcp.json`. Your other servers are preserved, and a config file it cannot parse
+is reported rather than overwritten.
 
 ```json
 {
@@ -179,7 +179,7 @@ the `.an5` files, the installed `@an5/orm` and `DATABASE_URL`.
 Read-only tools are also the only ones a model can call freely, so always check
 which tool ran before approving a schema change.
 
-For detailed configuration (Cursor, Claude Desktop), security policies, and parameter specifications for all 13 tools, see the [VS Code MCP Server Guide]({{ '/guides/vscode-mcp/' | relative_url }}).
+For detailed configuration (Cursor, Claude Desktop), security policies, and parameter specifications for all 16 tools, see the [VS Code MCP Server Guide]({{ '/guides/vscode-mcp/' | relative_url }}).
 
 ## Next Steps
 

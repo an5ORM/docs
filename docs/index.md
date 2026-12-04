@@ -149,7 +149,7 @@ Install the published package with `npm install @an5/orm`, then use the CLI tool
   <div class="feature-card">
     <div class="feature-icon">🎯</div>
     <h3>Type-Safe</h3>
-    <p>Full typing with autocompletion and compile-time checking for all queries across 5 client languages.</p>
+    <p>Full typing with autocompletion and compile-time checking for all queries across 8 client languages.</p>
   </div>
   <div class="feature-card">
     <div class="feature-icon">📝</div>
@@ -174,7 +174,7 @@ Install the published package with `npm install @an5/orm`, then use the CLI tool
   <div class="feature-card">
     <div class="feature-icon">🔄</div>
     <h3>Multi-Language</h3>
-    <p>One unified <code>.an5</code> schema generates native clients for TypeScript, Python, C#, Go, and Rust.</p>
+    <p>One unified <code>.an5</code> schema generates native clients for TypeScript, Python, C#, Go, Rust, Java, Kotlin, and Swift.</p>
   </div>
 </div>
 

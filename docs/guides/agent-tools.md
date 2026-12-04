@@ -332,7 +332,7 @@ console.log(result.answer);
 
 ## generateCode
 
-Accepts `request`, optional `language` (`auto`, `typescript`, `python`, `dotnet`, `golang`, `rust`), `projectRoot` and `schemaPath`. Automatic detection uses manifests directly in the selected project directory. Missing or multiple language markers require an explicit language.
+Accepts `request`, optional `language` (`auto`, `typescript`, `python`, `dotnet`, `golang`, `rust`, `java`, `kotlin`, `swift`), `projectRoot` and `schemaPath`. Automatic detection uses manifests directly in the selected project directory. Missing or multiple language markers require an explicit language.
 
 The tool returns schema models, the configured client output directory and real generated API references. Configure `ToolContext.generateCode` with your application's model callback to return application code. Without a callback it returns `status: context_ready`; it does not pretend a snippet has been generated. Returned code is uncompiled and must be validated by the application. It never writes application files or executes SQL.
 

@@ -77,7 +77,7 @@ flowchart TD
       <span class="arch-module-badge">Cursor / Portable</span>
     </div>
     <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 12px;">
-      Writes resolved execution paths into <code>.mcp.json</code> or <code>.vscode/mcp.json</code> preserving other servers.
+      Writes resolved execution paths into the workspace <code>.mcp.json</code> (the portable format shared with other agent tools), preserving other servers.
     </p>
     <ul class="arch-item-list">
       <li class="arch-item">
@@ -107,7 +107,7 @@ When running **AN5: Install MCP Server** or inspecting via **AN5: Show MCP Serve
       "type": "stdio",
       "command": "/usr/bin/node",
       "args": [
-        "~/.vscode/extensions/an5orm.an5-orm-vscode-1.2.0/dist/mcp/server.js"
+        "~/.vscode/extensions/an5orm.an5-orm-vscode-1.3.7/dist/mcp/server.js"
       ],
       "cwd": "${workspaceFolder}"
     }
@@ -130,7 +130,7 @@ When started, the MCP server analyzes your repository environment without requir
 
 ---
 
-## 3. Tool Reference (13 Tools)
+## 3. Tool Reference (16 Tools)
 
 Tools are organized into two distinct safety tiers:
 
@@ -155,6 +155,9 @@ Tools are organized into two distinct safety tiers:
         <li class="arch-item"><code>an5_describe_table</code> <span class="arch-item-desc">Columns &amp; constraints</span></li>
         <li class="arch-item"><code>an5_database_health</code> <span class="arch-item-desc">Latency &amp; connection check</span></li>
         <li class="arch-item"><code>an5_query_database</code> <span class="arch-item-desc">Read-only SELECT / CTE</span></li>
+        <li class="arch-item"><code>an5_verify_query</code> <span class="arch-item-desc">Check SQL: columns, latency, samples</span></li>
+        <li class="arch-item"><code>an5_preview_push</code> <span class="arch-item-desc">Dry-run the DDL db:push would run</span></li>
+        <li class="arch-item"><code>an5_generate_code</code> <span class="arch-item-desc">Schema/API context for the calling model</span></li>
       </ul>
     </div>
   </div>
@@ -171,7 +174,7 @@ Tools are organized into two distinct safety tiers:
         <i class="fas fa-user-shield"></i> Requires User Approval
       </div>
       <ul class="arch-item-list">
-        <li class="arch-item"><code>an5_generate_client</code> <span class="arch-item-desc">TS/Python/.NET/Go/Rust</span></li>
+        <li class="arch-item"><code>an5_generate_client</code> <span class="arch-item-desc">TS/Python/.NET/Go/Rust/Java/Kotlin/Swift</span></li>
         <li class="arch-item"><code>an5_push_schema</code> <span class="arch-item-desc">Additive DDL push to DB</span></li>
         <li class="arch-item"><code>an5_pull_schema</code> <span class="arch-item-desc">Introspect DB into .an5</span></li>
         <li class="arch-item"><code>an5_migrate</code> <span class="arch-item-desc">diff, apply, rollback</span></li>
@@ -193,10 +196,13 @@ Tools are organized into two distinct safety tiers:
 | `an5_describe_table` | `table: string` | Checks the schema model first; if absent, inspects physical database metadata directly. |
 | `an5_database_health` | *(none)* | Performs a round-trip connection probe, reporting connection state and latency in milliseconds. |
 | `an5_query_database` | `sql: string` | Executes read-only queries. Permits single-statement `SELECT` and read-only CTEs (`WITH ... SELECT`). Rejects multi-statements and mutation keywords (`INTO`, `INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `EXEC`). |
+| `an5_verify_query` | `sql: string` | Validates a read-only SELECT against the live database, returning `valid`, `columns`, `latencyMs`, `rowCount` and up to 5 `sampleRows`; on failure it returns the driver error plus a hint to inspect the schema or run `db:push`. |
+| `an5_preview_push` | *(none)* | Dry-runs `db:push` (`--dry-run`) and returns the DDL that would be applied, without touching the database. |
+| `an5_generate_code` | `request: string`, `language?: string` | Returns schema and real generated API references for the calling model to write application code in `auto`, `typescript`, `python`, `dotnet`, `golang`, `rust`, `java`, `kotlin` or `swift`. Does not call an LLM, write files or execute SQL. |
 | `an5_generate_client` | `language: string`, `outputDir?: string`, `confirm: boolean` | Triggers the code generator for `typescript`, `python`, `dotnet`, `golang`, `rust`, `java`, `kotlin` or `swift`. |
 | `an5_push_schema` | `confirm: boolean` | Executes an additive schema sync (`db:push`) to create tables and add missing columns. |
 | `an5_pull_schema` | `confirm: boolean` | Overwrites local `.an5` schemas with introspected database structure (`db:pull`). |
-| `an5_migrate` | `action: string`, `steps?: number`, `preview?: boolean`, `confirm: boolean` | Manages schema migrations: `diff`, `generate`, `apply`, `rollback`, or `status`. |
+| `an5_migrate` | `action: string`, `steps?: number`, `to?: string`, `preview?: boolean`, `confirm: boolean` | Manages schema migrations: `diff`, `generate`, `apply`, `rollback`, or `status`. Rollback takes either `steps` or a migration filename in `to`, not both. |
 | `an5_seed` | `confirm: boolean` | Populates the connected database using the project seed script (`db:seed`). |
 
 ---

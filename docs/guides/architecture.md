@@ -107,7 +107,7 @@ flowchart LR
 
 | Tool | Description |
 |------|-------------|
-| `generateClientCode` | Generate TS/Python/.NET/Go/Rust client code |
+| `generateClientCode` | Generate TypeScript, Python, .NET, Go, Rust, Java, Kotlin or Swift client code |
 | `generateCode` | Schema-grounded application code or context for the calling model |
 | `analyzeSchema` | Analyze schema for design issues |
 
