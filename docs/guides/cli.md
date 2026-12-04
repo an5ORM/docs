@@ -76,7 +76,7 @@ npm run db:seed
 
 ### 5. Migration Management (`db:migrate:*`)
 
-Full lifecycle migration tooling with rollback and status reporting:
+Full lifecycle migration tooling (SQL Server, PostgreSQL, MySQL, and SQLite) with rollback and status reporting:
 
 ```bash
 # Compare schema against database and preview diff

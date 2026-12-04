@@ -24,7 +24,7 @@ AN5 ORM supports relational databases, Google Sheets serverless tables, and 6 de
 |---|---|---|---|---|---|---|
 | **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate` |
 | **SQL Server** | `sqlserver://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate` |
-| **MySQL** | `mysql://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?` | In-memory fallback | `db:push` |
+| **MySQL** | `mysql://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?` | In-memory fallback | `db:push`, `db:migrate` |
 | **SQLite** | `sqlite://`, `.db`, `.sqlite` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate` |
 | **Google Sheets** | `googlesheets://` | In-memory query | Array slicing | N/A | Not supported | Serverless sync |
 | **Vector DBs** (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus) | `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://` | Vector Engine | Vector `topK` | N/A | Native Vector Store / ANN | Vector indexing |
@@ -82,6 +82,7 @@ DATABASE_URL=mariadb://user:password@localhost:3306/mydb
 * **Identifiers**: Enclosed in backticks (`` `table`.`column` ``).
 * **Parameters**: Positional `?` placeholders.
 * **Types**: Supports `INT`, `BIGINT`, `VARCHAR`, `TEXT`, `TINYINT(1)` for boolean, `DATETIME`, `JSON`.
+* **Schema Tools**: Supports `db:push` and `db:migrate:*` across tables, columns (`MODIFY COLUMN`), named unique constraints, indexes, and views (`db:pull` is not yet supported for MySQL).
 
 ---
 
