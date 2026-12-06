@@ -324,7 +324,7 @@ rows = db.query_raw(
 ```
 
 There is no `@p_0` rewriting, so write the placeholders your dialect expects:
-`%s` on PostgreSQL, `?` on SQL Server and SQLite.
+`%s` on PostgreSQL, `?` on SQL Server, MySQL and SQLite.
 
 {% endif %}
 

@@ -429,7 +429,7 @@ Schema/database commands run from the `an5Orm/` repository directory:
 
 ## Next Steps
 
-- [Database Providers]({{ '/guides/providers/' | relative_url }}) - Comprehensive guide for all 6 database providers
+- [Database Providers]({{ '/guides/providers/' | relative_url }}) - Comprehensive guide for all 11 supported providers
 - [Client Languages]({{ '/guides/client-languages/' | relative_url }}) - Multi-language client generation reference
 - [CRUD Operations]({{ '/guides/crud/' | relative_url }}) - Create, read, update, and delete data
 - [Schema Definition]({{ '/guides/schema/' | relative_url }}) - Learn how to define your data models

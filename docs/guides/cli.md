@@ -98,6 +98,15 @@ npm run db:migrate:rollback -- --to 2026-08-11T10-00-00_migration.sql
 npm run db:migrate:status
 ```
 
+Concurrent runs are serialized per provider: SQL Server takes an exclusive
+application lock, PostgreSQL a transaction-scoped advisory lock, MySQL a
+database-scoped `GET_LOCK`/`RELEASE_LOCK`, and SQLite a write transaction. Each
+run re-reads migration history while holding the lock. `--preview` shows the SQL
+without creating the history table or executing it. MySQL commits DDL
+implicitly in the engine, while `_an5_migrations` records only completed
+migrations — so a migration that fails partway stays unrecorded even though its
+earlier DDL has already been applied.
+
 ---
 
 ## Workspace & Release CLI (an5-cli)
