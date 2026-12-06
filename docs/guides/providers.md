@@ -100,7 +100,7 @@ DATABASE_URL=./dev.db
 * **Zero Configuration**: No standalone database server required; operates directly on local disk or `:memory:`.
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Parameters**: Positional `?` placeholders.
-* **Schema Tools**: `db:push`, `db:pull`, and `db:migrate:*` read and write SQLite tables, indexes, defaults and views; `db:pull` keeps declared column types and falls back to SQLite's type affinity for untyped view expressions.
+* **Schema Tools**: `db:push`, `db:pull`, and `db:migrate:*` read and write SQLite tables, indexes, defaults, and views, generating automatic table-rebuild DDL (with index/constraint preservation and reversible rollback SQL) for `ALTER COLUMN` changes; `db:pull` keeps declared column types and falls back to SQLite's type affinity for untyped view expressions.
 * **Vector Search**: A `VECTOR(n)` column stores a BLOB of little-endian float32, and the search is ranked inside the database — by [sqlite-vec](https://github.com/asg017/sqlite-vec) when it loads, otherwise by the runtime's own `an5_vec_*` functions or `json_each`. No extension is required. See [Vector Search]({{ '/' | append: code | append: '/' | append: provider | append: '/guides/vector-search/' | relative_url }}#sqlite) for which strategy each runtime reaches.
 * **Ideal for**: Rapid local development, integration tests, and edge/desktop applications.
 
