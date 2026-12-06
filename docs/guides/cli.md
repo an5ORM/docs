@@ -58,7 +58,7 @@ npm run db:push
 
 ### 3. Schema Pull (`db:pull`)
 
-Introspects an existing SQL Server, PostgreSQL, or SQLite database and reverse-engineers `.an5`
+Introspects an existing SQL Server, PostgreSQL, MySQL, or SQLite database and reverse-engineers `.an5`
 model files (tables, indexes, defaults, and views). Other providers are refused by
 name before any catalog query runs:
 
