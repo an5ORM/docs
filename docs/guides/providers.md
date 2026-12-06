@@ -81,8 +81,8 @@ DATABASE_URL=mariadb://user:password@localhost:3306/mydb
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Identifiers**: Enclosed in backticks (`` `table`.`column` ``).
 * **Parameters**: Positional `?` placeholders.
-* **Types**: Supports `INT`, `BIGINT`, `VARCHAR`, `TEXT`, `TINYINT(1)` for boolean, `DATETIME`, `JSON`.
-* **Schema Tools**: Full support for `db:push`, `db:pull`, and `db:migrate:*` across tables, columns (`MODIFY COLUMN`), named unique constraints, indexes, defaults, and views.
+* **Types**: Supports `INT`, `BIGINT`, `DECIMAL`, `VARCHAR`, `TEXT`, `ENUM`, `SET`, `BIT`, `TINYINT(1)` for boolean, `DATETIME`, `JSON`, `BLOB` and spatial types.
+* **Schema Tools**: Full support for `db:push`, `db:pull`, and `db:migrate:*` across tables, columns (`MODIFY COLUMN`), named unique constraints and indexes (`map:`), defaults, and views. `db:pull` reads `information_schema`, maps `tinyint(1)` to `BOOLEAN`, keeps `ENUM`/`SET`/`BIT(n)` and precision (`DECIMAL(p,s)`, `DATETIME(n)`), and preserves `AUTO_INCREMENT`, `uuid()`/`CURRENT_TIMESTAMP` defaults and `b'1'`/`b'0'` bit literals.
 
 ---
 
