@@ -694,6 +694,7 @@ Schema/database workflows run as npm scripts from the `an5Orm/` directory or wor
 | `npm run db:migrate:apply` | Apply pending migration files; pass `-- --preview` to preview SQL |
 | `npm run db:migrate:rollback` | Roll back the latest applied migration; pass `-- --preview`, `-- 3`, or `-- --to <file>` |
 | `npm run db:migrate:status` | Show migration status |
+| `npm run db:cleanup` | Drop orphan views and tables not represented in schema; pass `-- --preview` (or `-- --dry-run`) to print the DROP statements |
 
 ### Development
 

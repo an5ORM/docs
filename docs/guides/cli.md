@@ -112,11 +112,13 @@ earlier DDL has already been applied.
 Detects and drops views and tables that are no longer declared in your `.an5`
 schema files on SQL Server, PostgreSQL, MySQL, and SQLite (views first, child
 tables before parent tables, plus blocking foreign keys), while preserving
-`_an5_migrations` and SQLite internal tables:
+`_an5_migrations` and SQLite internal tables. Other providers are refused by
+name before any catalog query runs.
 
 ```bash
 # Preview the DROP statements without modifying the database
 npm run db:cleanup -- --preview
+# --dry-run is accepted as an alias
 
 # Drop orphan views and tables
 npm run db:cleanup

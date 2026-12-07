@@ -426,6 +426,7 @@ Schema/database commands run from the `an5Orm/` repository directory:
 | `npm run db:migrate:apply` | `an5Orm/` | Apply pending migration files |
 | `npm run db:migrate:rollback` | `an5Orm/` | Roll back migrations |
 | `npm run db:migrate:status` | `an5Orm/` | Show migration status |
+| `npm run db:cleanup` | `an5Orm/` | Drop orphan views/tables; `--preview` (or `--dry-run`) prints the DROP statements |
 
 ## Next Steps
 
