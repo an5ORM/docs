@@ -173,13 +173,13 @@ the `.an5` files, the installed `@an5/orm` and `DATABASE_URL`.
 |-------|-----------|
 | `an5_list_models`, `an5_describe_model`, `an5_get_relations`, `an5_analyze_schema`, `an5_read_schema_file` | Read-only, marked `readOnlyHint` so no confirmation is asked |
 | `an5_query_database` | `SELECT` only; any other statement is rejected |
-| `an5_describe_table`, `an5_database_health` | Read-only |
-| `an5_generate_client`, `an5_push_schema`, `an5_pull_schema`, `an5_migrate`, `an5_seed` | Change the database or write files, so they ask for confirmation **and** require an explicit `confirm: true` |
+| `an5_describe_table`, `an5_database_health`, `an5_verify_query`, `an5_preview_push`, `an5_preview_cleanup` | Read-only |
+| `an5_generate_client`, `an5_push_schema`, `an5_pull_schema`, `an5_migrate`, `an5_seed`, `an5_cleanup` | Change the database or write files, so they ask for confirmation **and** require an explicit `confirm: true` |
 
 Read-only tools are also the only ones a model can call freely, so always check
 which tool ran before approving a schema change.
 
-For detailed configuration (Cursor, Claude Desktop), security policies, and parameter specifications for all 16 tools, see the [VS Code MCP Server Guide]({{ '/guides/vscode-mcp/' | relative_url }}).
+For detailed configuration (Cursor, Claude Desktop), security policies, and parameter specifications for all 18 tools, see the [VS Code MCP Server Guide]({{ '/guides/vscode-mcp/' | relative_url }}).
 
 ## Next Steps
 

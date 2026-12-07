@@ -104,8 +104,8 @@ The `@an5/adapters` package exposes the full public API from the package root (`
 | Area | Status | Notes |
 | ---- | ------ | ----- |
 | Syntax and formatting | Implemented | Grammar, snippets, alignment formatter, `an5Orm.config.js` hover |
-| Commands | Implemented | `generate`, `db:push`, `db:pull`, open config, status bar menu |
-| MCP server | Implemented | 16 tools over stdio, registered with `vscode.lm.registerMcpServerDefinitionProvider`; read-only tools carry `readOnlyHint` and every mutating tool also requires `confirm: true`. Registers on startup, and `AN5: Install MCP Server` writes a portable `.mcp.json` with `tools: ["*"]` for builds without the API. Requires VS Code 1.101+; `npm test -w an5OrmVScode` covers the protocol, the tools and the config merge |
+| Commands | Implemented | `generate`, `db:push`, `db:pull`, `db:cleanup` (`--preview` and confirmed execution), open config, status bar menu |
+| MCP server | Implemented | 18 tools over stdio, registered with `vscode.lm.registerMcpServerDefinitionProvider`; read-only tools carry `readOnlyHint` (including `an5_preview_push` and `an5_preview_cleanup`) and every mutating tool (including `an5_cleanup`) also requires `confirm: true`. Registers on startup, and `AN5: Install MCP Server` writes a portable `.mcp.json` with `tools: ["*"]` for builds without the API. Requires VS Code 1.101+; `npm test -w an5OrmVScode` covers the protocol, the tools and the config merge |
 
 ## Shared Schema Parsing
 

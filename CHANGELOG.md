@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented `an5_preview_cleanup`, `an5_cleanup`, and VS Code extension `db:cleanup` commands (`AN5: Preview Database Cleanup` and `AN5: Clean Up Database Schema`) across `vscode-mcp.md`, `feature-status.md`, and `examples.md` (18 MCP tools total).
 - Documented multi-provider `db:cleanup` support (SQL Server, PostgreSQL, MySQL, and SQLite), `--preview` / `--dry-run`, `@@schema` / `@@map` matching, foreign-key dependency handling, and `_an5_migrations` preservation in `cli.md`, `providers.md`, and `feature-status.md`.
 - Java, Kotlin and Swift coverage in the `crud`, `getting-started`, `configuration`, `queries`, `relations` and `transactions` guides. Those guides previously fell through to the TypeScript branch for those languages, so a Java, Kotlin or Swift reader was shown the wrong runtime: `getting-started` even led with "TypeScript 5.0+". Each language branch is now written against the generated client, and `configuration` gates its two TypeScript-only sections so a reader cannot copy an API their runtime does not export.
 - The Java and Kotlin `vector_strategy` / `setVectorStrategy` spelling to `vector-search` and the matching runtime-adapter rows, alongside the existing TypeScript, Python, .NET, Go, Rust and Swift spellings.
