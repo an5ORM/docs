@@ -107,6 +107,21 @@ implicitly in the engine, while `_an5_migrations` records only completed
 migrations — so a migration that fails partway stays unrecorded even though its
 earlier DDL has already been applied.
 
+### 6. Database Cleanup (`db:cleanup`)
+
+Detects and drops views and tables that are no longer declared in your `.an5`
+schema files on SQL Server, PostgreSQL, MySQL, and SQLite (views first, child
+tables before parent tables, plus blocking foreign keys), while preserving
+`_an5_migrations` and SQLite internal tables:
+
+```bash
+# Preview the DROP statements without modifying the database
+npm run db:cleanup -- --preview
+
+# Drop orphan views and tables
+npm run db:cleanup
+```
+
 ---
 
 ## Workspace & Release CLI (an5-cli)

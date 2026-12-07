@@ -20,12 +20,12 @@ AN5 ORM supports relational databases, Google Sheets serverless tables, and 6 de
 
 ## Quick Comparison
 
-| Provider | Protocol | Dialect | Pagination | Parameters | Vector Search | CLI Push / Pull / Migrate |
+| Provider | Protocol | Dialect | Pagination | Parameters | Vector Search | CLI Push / Pull / Migrate / Cleanup |
 |---|---|---|---|---|---|---|
-| **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate` |
-| **SQL Server** | `sqlserver://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate` |
-| **MySQL** | `mysql://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?` | In-memory fallback | `db:push`, `db:pull`, `db:migrate` |
-| **SQLite** | `sqlite://`, `.db`, `.sqlite` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate` |
+| **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **SQL Server** | `sqlserver://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **MySQL** | `mysql://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?` | In-memory fallback | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **SQLite** | `sqlite://`, `.db`, `.sqlite` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **Google Sheets** | `googlesheets://` | In-memory query | Array slicing | N/A | Not supported | Serverless sync |
 | **Vector DBs** (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus) | `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://` | Vector Engine | Vector `topK` | N/A | Native Vector Store / ANN | Vector indexing |
 
@@ -45,7 +45,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/dbname
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Parameters**: Placeholder `%s` in Python, `$1, $2` in native drivers.
 * **Types**: Supports `INTEGER`, `BIGINT`, `TEXT`, `VARCHAR`, `BOOLEAN`, `TIMESTAMP WITH TIME ZONE`, `JSONB`, `BYTEA`.
-* **Schema Tools**: Full support for `db:push`, `db:pull`, and `db:migrate:*` across tables, indexes, unique constraints (`map:`), defaults, non-default schemas (`@@schema`), extension types (`VECTOR(n)`), and views.
+* **Schema Tools**: Full support for `db:push`, `db:pull`, `db:migrate:*`, and `db:cleanup` across tables, indexes, unique constraints (`map:`), defaults, non-default schemas (`@@schema`), extension types (`VECTOR(n)`), and views.
 * **Vector Search**: Native integration with `pgvector` extension. Cosine distance (`<=>`), L2 distance (`<->`), and inner product (`<#>`).
 
 ---
@@ -62,7 +62,7 @@ DATABASE_URL=sqlserver://localhost:1433;database=mydb;user=sa;password=YourPassw
 * **Pagination**: Uses `ORDER BY ... OFFSET {skip} ROWS FETCH NEXT {take} ROWS ONLY`.
 * **Parameters**: Placeholders `@p_0`, `@p_1` or `?`.
 * **Types**: Supports `INT`, `BIGINT`, `NVARCHAR`, `VARCHAR`, `BIT`, `DATETIME2`, `VARBINARY`.
-* **Schema Tools**: Full support for `db:push`, `db:pull`, `db:migrate:*`, and schema catalog reflection via `sys.*`.
+* **Schema Tools**: Full support for `db:push`, `db:pull`, `db:migrate:*`, `db:cleanup`, and schema catalog reflection via `sys.*`.
 * **Vector Search**: Native support in SQL Server 2025 via `VECTOR_DISTANCE()`, with automatic fallback to in-memory cosine ranking on earlier versions.
 
 ---
@@ -82,7 +82,7 @@ DATABASE_URL=mariadb://user:password@localhost:3306/mydb
 * **Identifiers**: Enclosed in backticks (`` `table`.`column` ``).
 * **Parameters**: Positional `?` placeholders.
 * **Types**: Supports `INT`, `BIGINT`, `DECIMAL`, `VARCHAR`, `TEXT`, `ENUM`, `SET`, `BIT`, `TINYINT(1)` for boolean, `DATETIME`, `JSON`, `BLOB` and spatial types.
-* **Schema Tools**: Full support for `db:push`, `db:pull`, and `db:migrate:*` across tables, columns (`MODIFY COLUMN`), named unique constraints and indexes (`map:`), defaults, and views. `db:pull` reads `information_schema`, maps `tinyint(1)` to `BOOLEAN`, keeps `ENUM`/`SET`/`BIT(n)` and precision (`DECIMAL(p,s)`, `DATETIME(n)`), and preserves `AUTO_INCREMENT`, `uuid()`/`CURRENT_TIMESTAMP` defaults and `b'1'`/`b'0'` bit literals.
+* **Schema Tools**: Full support for `db:push`, `db:pull`, `db:migrate:*`, and `db:cleanup` across tables, columns (`MODIFY COLUMN`), named unique constraints and indexes (`map:`), defaults, and views. `db:pull` reads `information_schema`, maps `tinyint(1)` to `BOOLEAN`, keeps `ENUM`/`SET`/`BIT(n)` and precision (`DECIMAL(p,s)`, `DATETIME(n)`), and preserves `AUTO_INCREMENT`, `uuid()`/`CURRENT_TIMESTAMP` defaults and `b'1'`/`b'0'` bit literals.
 
 ---
 
@@ -100,7 +100,7 @@ DATABASE_URL=./dev.db
 * **Zero Configuration**: No standalone database server required; operates directly on local disk or `:memory:`.
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Parameters**: Positional `?` placeholders.
-* **Schema Tools**: `db:push`, `db:pull`, and `db:migrate:*` read and write SQLite tables, indexes, defaults, and views, generating automatic table-rebuild DDL (with index/constraint preservation and reversible rollback SQL) for `ALTER COLUMN` changes; `db:pull` keeps declared column types and falls back to SQLite's type affinity for untyped view expressions.
+* **Schema Tools**: `db:push`, `db:pull`, `db:migrate:*`, and `db:cleanup` read and write SQLite tables, indexes, defaults, and views, generating automatic table-rebuild DDL (with index/constraint preservation and reversible rollback SQL) for `ALTER COLUMN` changes; `db:pull` keeps declared column types and falls back to SQLite's type affinity for untyped view expressions.
 * **Vector Search**: A `VECTOR(n)` column stores a BLOB of little-endian float32, and the search is ranked inside the database — by [sqlite-vec](https://github.com/asg017/sqlite-vec) when it loads, otherwise by the runtime's own `an5_vec_*` functions or `json_each`. No extension is required. See [Vector Search]({{ '/' | append: code | append: '/' | append: provider | append: '/guides/vector-search/' | relative_url }}#sqlite) for which strategy each runtime reaches.
 * **Ideal for**: Rapid local development, integration tests, and edge/desktop applications.
 

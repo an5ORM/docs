@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented multi-provider `db:cleanup` support (SQL Server, PostgreSQL, MySQL, and SQLite), `--preview` / `--dry-run`, `@@schema` / `@@map` matching, foreign-key dependency handling, and `_an5_migrations` preservation in `cli.md`, `providers.md`, and `feature-status.md`.
 - Java, Kotlin and Swift coverage in the `crud`, `getting-started`, `configuration`, `queries`, `relations` and `transactions` guides. Those guides previously fell through to the TypeScript branch for those languages, so a Java, Kotlin or Swift reader was shown the wrong runtime: `getting-started` even led with "TypeScript 5.0+". Each language branch is now written against the generated client, and `configuration` gates its two TypeScript-only sections so a reader cannot copy an API their runtime does not export.
 - The Java and Kotlin `vector_strategy` / `setVectorStrategy` spelling to `vector-search` and the matching runtime-adapter rows, alongside the existing TypeScript, Python, .NET, Go, Rust and Swift spellings.
 - The Java, Kotlin and Swift adapters and generated clients to the adapters and generated-clients tables in `feature-status`, naming the Maven Central artifacts, the surface each client exposes, and the gates that build and run them.
