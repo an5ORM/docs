@@ -345,6 +345,11 @@ The vector database provider suite is natively supported across all AN5 language
 | `euclidean` | Euclidean distance | When magnitude matters |
 | `dot` | Dot product | When vectors are normalized. NBase only implements cosine and euclidean, so a `dot` request searches with cosine |
 
+The Java `An5TableClient.vectorSearch` accepts the metric as a string. It
+trims and lowercases the value, maps `euclidean` and `dot` through, and falls
+back to `cosine` for anything else — so a blank or unsupported metric (or
+injected SQL text) is never placed into the query verbatim.
+
 ## Hybrid Search
 
 Combine vector search with traditional filters:

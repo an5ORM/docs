@@ -76,7 +76,7 @@ Generate Rust client modules with `npm run generate`.
 <dependency>
   <groupId>io.github.an5orm</groupId>
   <artifactId>an5-adapters-java</artifactId>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
 </dependency>
 ```
 Generate the typed Java client (`An5DbContext`, entities, filters) with `npm run generate`.

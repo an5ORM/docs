@@ -12,6 +12,7 @@
 - A guard in `test/context-browser.mjs` that renders all six guides in all eight languages and fails when a page shows a runtime the reader did not choose, or shows no example at all. Its example check now uses a word boundary, so a page carrying only `language-javascript` no longer passes a check for `language-java`.
 
 ### Changed
+- Updated the published-package table to `@an5/adapters` `0.3.1`, PyPI `an5-adapters` `0.3.1` and Maven Central `an5-adapters-java` `0.3.1` (`an5-adapters-kotlin` remains `0.3.0`), refreshed the Java Maven snippet in `getting-started.md`, and documented that the Java `vectorSearch` normalizes its distance metric and falls back to `cosine` for unsupported values.
 - Reconcile language/provider guides, query examples, connection configuration, CLI preview commands and Agent/MCP code-generation documentation with the implementation.
 - Improve language/provider chooser behavior and browser coverage.
 - Document Google Desktop OAuth setup and the proposed browser connection lifecycle for per-user Sheets and SQLite; browser profile UI/persistence is not yet implemented.
