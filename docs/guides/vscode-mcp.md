@@ -205,7 +205,7 @@ Tools are organized into two distinct safety tiers:
 | `an5_generate_client` | `language: string`, `outputDir?: string`, `confirm: boolean` | Triggers the code generator for `typescript`, `python`, `dotnet`, `golang`, `rust`, `java`, `kotlin` or `swift`. |
 | `an5_push_schema` | `confirm: boolean` | Executes an additive schema sync (`db:push`) to create tables and add missing columns. |
 | `an5_pull_schema` | `confirm: boolean` | Overwrites local `.an5` schemas with introspected database structure (`db:pull`). |
-| `an5_migrate` | `action: string`, `steps?: number`, `to?: string`, `preview?: boolean`, `confirm: boolean` | Manages schema migrations: `diff`, `generate`, `apply`, `rollback`, or `status`. Rollback takes either `steps` or a migration filename in `to`, not both. |
+| `an5_migrate` | `action: string`, `steps?: number`, `to?: string`, `preview?: boolean`, `allowDestructive?: boolean`, `confirm: boolean` | Manages schema migrations: `diff`, `generate`, `apply`, `rollback`, or `status`. Rollback takes either `steps` or a migration filename in `to`, not both; `allowDestructive: true` forwards `--allow-destructive` for `diff` or `generate`. |
 | `an5_seed` | `confirm: boolean` | Populates the connected database using the project seed script (`db:seed`). |
 | `an5_cleanup` | `preview?: boolean`, `confirm: boolean` | Drops orphan views, blocking foreign keys, and tables not represented in the `.an5` schema (`db:cleanup`). Supports `preview: true` for dry-run output; destructive runs require explicit `confirm: true`. |
 

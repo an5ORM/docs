@@ -81,9 +81,11 @@ Full lifecycle migration tooling (SQL Server, PostgreSQL, MySQL, and SQLite) wit
 ```bash
 # Compare schema against database and preview diff
 npm run db:migrate diff
+npm run db:migrate diff -- --allow-destructive
 
 # Generate timestamped SQL migration files
 npm run db:migrate:generate
+npm run db:migrate:generate -- --allow-destructive
 
 # Apply pending migrations and record checksums in _an5_migrations
 npm run db:migrate:apply
@@ -97,6 +99,8 @@ npm run db:migrate:rollback -- --to 2026-08-11T10-00-00_migration.sql
 # Inspect migration history
 npm run db:migrate:status
 ```
+
+Destructive operations (`DROP COLUMN`, `DROP TABLE`, `DROP VIEW`, stale `DROP INDEX` / `DROP CONSTRAINT`) remain commented out by default; pass `--allow-destructive` to `diff` or `generate` to emit executable `DROP` SQL with risk warnings and explicit manual-rollback markers in `-- migrate:down`.
 
 Concurrent runs are serialized per provider: SQL Server takes an exclusive
 application lock, PostgreSQL a transaction-scoped advisory lock, MySQL a
