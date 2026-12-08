@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented Java `ModelClient`/`ViewClient` convenience overloads and `an5Client` SQLite runtime verification across all eight generated client languages (including Java, Kotlin, and Swift) in `feature-status.md`.
 - Documented opt-in destructive migration workflows (`--allow-destructive` on `db:migrate diff` / `db:migrate generate` and `allowDestructive` on MCP `an5_migrate`) across `cli.md`, `feature-status.md`, and `vscode-mcp.md`.
 - Documented `an5_preview_cleanup`, `an5_cleanup`, and VS Code extension `db:cleanup` commands (`AN5: Preview Database Cleanup` and `AN5: Clean Up Database Schema`) across `vscode-mcp.md`, `feature-status.md`, and `examples.md` (18 MCP tools total).
 - Documented multi-provider `db:cleanup` support (SQL Server, PostgreSQL, MySQL, and SQLite), `--preview` / `--dry-run`, `@@schema` / `@@map` matching, foreign-key dependency handling, and `_an5_migrations` preservation in `cli.md`, `providers.md`, and `feature-status.md`.
