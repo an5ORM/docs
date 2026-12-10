@@ -54,6 +54,8 @@ Compares `.an5` definitions with the target database and safely applies additive
 
 ```bash
 npm run db:push
+npm run db:push -- --dry-run
+npm run db:push -- --no-snapshot
 ```
 
 ### 3. Schema Pull (`db:pull`)
@@ -90,9 +92,12 @@ npm run db:migrate:generate -- --allow-destructive
 # Apply pending migrations and record checksums in _an5_migrations
 npm run db:migrate:apply
 npm run db:migrate:apply -- --preview
+npm run db:migrate:apply -- --no-snapshot
 
 # Roll back migrations
 npm run db:migrate:rollback
+npm run db:migrate:rollback -- --preview
+npm run db:migrate:rollback -- --no-snapshot
 npm run db:migrate:rollback -- 3
 npm run db:migrate:rollback -- --to 2026-08-11T10-00-00_migration.sql
 
@@ -124,9 +129,12 @@ name before any catalog query runs.
 npm run db:cleanup -- --preview
 # --dry-run is accepted as an alias
 
-# Drop orphan views and tables
+# Drop orphan views and tables (pass --no-snapshot to skip SQLite backup copy)
 npm run db:cleanup
+npm run db:cleanup -- --no-snapshot
 ```
+
+On file-backed SQLite databases, `db:push`, `db:migrate:apply`, `db:migrate:rollback`, and `db:cleanup` automatically checkpoint WAL state and save a pre-mutation backup in `.an5/snapshots/` (retaining the 5 most recent snapshots per database file) unless `--preview`/`--dry-run` or `--no-snapshot` is passed.
 
 ---
 

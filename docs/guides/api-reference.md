@@ -686,15 +686,15 @@ Schema/database workflows run as npm scripts from the `an5Orm/` directory or wor
 | Command | Description |
 |---------|-------------|
 | `npm run generate` | Generate client code from schema |
-| `npm run db:push` | Push schema to database |
+| `npm run db:push` | Push schema to database; pass `-- --dry-run` (or `-- --preview`) to preview DDL or `-- --no-snapshot` to skip SQLite backup copies |
 | `npm run db:pull` | Pull schema from database |
 | `npm run db:seed` | Seed database with sample data |
 | `npm run db:migrate diff` | Compare schema with database |
 | `npm run db:migrate:generate` | Generate migration SQL |
-| `npm run db:migrate:apply` | Apply pending migration files; pass `-- --preview` to preview SQL |
-| `npm run db:migrate:rollback` | Roll back the latest applied migration; pass `-- --preview`, `-- 3`, or `-- --to <file>` |
+| `npm run db:migrate:apply` | Apply pending migration files; pass `-- --preview` to preview SQL or `-- --no-snapshot` to skip SQLite backup copies |
+| `npm run db:migrate:rollback` | Roll back the latest applied migration; pass `-- --preview`, `-- --no-snapshot`, `-- 3`, or `-- --to <file>` |
 | `npm run db:migrate:status` | Show migration status |
-| `npm run db:cleanup` | Drop orphan views and tables not represented in schema; pass `-- --preview` (or `-- --dry-run`) to print the DROP statements |
+| `npm run db:cleanup` | Drop orphan views and tables not represented in schema; pass `-- --preview` (or `-- --dry-run`) to print the DROP statements or `-- --no-snapshot` to skip SQLite backup copies |
 
 ### Development
 
