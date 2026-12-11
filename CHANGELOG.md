@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented VS Code extension SQLite snapshot/restore commands (`an5.snapshotList`, `an5.snapshotCreate`, `an5.restorePreview`, `an5.restore`), MCP tools (`an5_list_snapshots`, `an5_preview_restore`, `an5_snapshot` — 21 MCP tools total), and `noSnapshot` support across `vscode-mcp.md` and `feature-status.md`.
 - Documented the published `@an5/orm` CLI (`init`, `dev`, and the `an5`/`an5-orm`/`orm` binaries), starter templates, `--force`, `.env` loading, and the `outputs` generation scope across `cli.md`, `api-reference.md`, `configuration.md`, `getting-started.md`, and `feature-status.md`.
 - Documented `db:snapshot` (`list`, `create`, `restore`) and `db:restore` SQLite snapshot management and sidecar cleanup in `cli.md`, `api-reference.md`, `providers.md`, and `feature-status.md`.
 - Documented automatic pre-mutation SQLite snapshots (`.an5/snapshots/*.bak`) and `--no-snapshot` support across `db:push`, `db:migrate:apply`, `db:migrate:rollback`, and `db:cleanup` in `cli.md`, `feature-status.md`, `providers.md`, and `api-reference.md`.

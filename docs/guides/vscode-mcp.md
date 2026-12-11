@@ -23,8 +23,8 @@ flowchart TD
   end
 
   subgraph Server["2. AN5 ORM MCP Server (dist/mcp/server.js)"]
-    RO["12 Read-Only Inspection Tools<br/>(readOnlyHint: true)"]
-    Mut["6 Mutating Operations<br/>(confirm: true required)"]
+    RO["14 Read-Only Inspection Tools<br/>(readOnlyHint: true)"]
+    Mut["7 Mutating Operations<br/>(confirm: true required)"]
     Safety["Safety Guards: Path Traversal & SQL Read Guard"]
   end
 
@@ -130,7 +130,7 @@ When started, the MCP server analyzes your repository environment without requir
 
 ---
 
-## 3. Tool Reference (18 Tools)
+## 3. Tool Reference (21 Tools)
 
 Tools are organized into two distinct safety tiers:
 
@@ -158,6 +158,8 @@ Tools are organized into two distinct safety tiers:
         <li class="arch-item"><code>an5_verify_query</code> <span class="arch-item-desc">Check SQL: columns, latency, samples</span></li>
         <li class="arch-item"><code>an5_preview_push</code> <span class="arch-item-desc">Dry-run the DDL db:push would run</span></li>
         <li class="arch-item"><code>an5_preview_cleanup</code> <span class="arch-item-desc">Dry-run orphan cleanup plan</span></li>
+        <li class="arch-item"><code>an5_list_snapshots</code> <span class="arch-item-desc">List saved SQLite snapshots</span></li>
+        <li class="arch-item"><code>an5_preview_restore</code> <span class="arch-item-desc">Dry-run SQLite snapshot restore</span></li>
         <li class="arch-item"><code>an5_generate_code</code> <span class="arch-item-desc">Schema/API context for the calling model</span></li>
       </ul>
     </div>
@@ -181,6 +183,7 @@ Tools are organized into two distinct safety tiers:
         <li class="arch-item"><code>an5_migrate</code> <span class="arch-item-desc">diff, apply, rollback</span></li>
         <li class="arch-item"><code>an5_seed</code> <span class="arch-item-desc">Execute db:seed script</span></li>
         <li class="arch-item"><code>an5_cleanup</code> <span class="arch-item-desc">Drop orphan views, FKs &amp; tables</span></li>
+        <li class="arch-item"><code>an5_snapshot</code> <span class="arch-item-desc">Create or restore SQLite snapshots</span></li>
       </ul>
     </div>
   </div>
@@ -201,13 +204,16 @@ Tools are organized into two distinct safety tiers:
 | `an5_verify_query` | `sql: string` | Validates a read-only SELECT against the live database, returning `valid`, `columns`, `latencyMs`, `rowCount` and up to 5 `sampleRows`; on failure it returns the driver error plus a hint to inspect the schema or run `db:push`. |
 | `an5_preview_push` | *(none)* | Dry-runs `db:push` (`--dry-run`) and returns the DDL that would be applied, without touching the database. |
 | `an5_preview_cleanup` | *(none)* | Dry-runs `db:cleanup --preview` and lists orphan views, blocking foreign keys, and tables not in the `.an5` schema without dropping anything. |
+| `an5_list_snapshots` | *(none)* | Lists saved `.an5/snapshots/*.bak` backups for the configured file-backed SQLite database (`db:snapshot list`), newest first. |
+| `an5_preview_restore` | `file?: string` | Dry-runs `db:restore --preview` for a saved SQLite snapshot (defaulting to the newest backup) without overwriting the database. |
 | `an5_generate_code` | `request: string`, `language?: string` | Returns schema and real generated API references for the calling model to write application code in `auto`, `typescript`, `python`, `dotnet`, `golang`, `rust`, `java`, `kotlin` or `swift`. Does not call an LLM, write files or execute SQL. |
 | `an5_generate_client` | `language: string`, `outputDir?: string`, `confirm: boolean` | Triggers the code generator for `typescript`, `python`, `dotnet`, `golang`, `rust`, `java`, `kotlin` or `swift`. |
-| `an5_push_schema` | `confirm: boolean` | Executes an additive schema sync (`db:push`) to create tables and add missing columns. |
+| `an5_push_schema` | `noSnapshot?: boolean`, `confirm: boolean` | Executes an additive schema sync (`db:push`) to create tables and add missing columns. Pass `noSnapshot: true` to skip the automatic pre-mutation SQLite snapshot. |
 | `an5_pull_schema` | `confirm: boolean` | Overwrites local `.an5` schemas with introspected database structure (`db:pull`). |
-| `an5_migrate` | `action: string`, `steps?: number`, `to?: string`, `preview?: boolean`, `allowDestructive?: boolean`, `confirm: boolean` | Manages schema migrations: `diff`, `generate`, `apply`, `rollback`, or `status`. Rollback takes either `steps` or a migration filename in `to`, not both; `allowDestructive: true` forwards `--allow-destructive` for `diff` or `generate`. |
+| `an5_migrate` | `action: string`, `steps?: number`, `to?: string`, `preview?: boolean`, `allowDestructive?: boolean`, `noSnapshot?: boolean`, `confirm: boolean` | Manages schema migrations: `diff`, `generate`, `apply`, `rollback`, or `status`. Rollback takes either `steps` or a migration filename in `to`, not both; `allowDestructive: true` forwards `--allow-destructive` for `diff` or `generate`; `noSnapshot: true` forwards `--no-snapshot` for `apply` or `rollback`. |
 | `an5_seed` | `confirm: boolean` | Populates the connected database using the project seed script (`db:seed`). |
-| `an5_cleanup` | `preview?: boolean`, `confirm: boolean` | Drops orphan views, blocking foreign keys, and tables not represented in the `.an5` schema (`db:cleanup`). Supports `preview: true` for dry-run output; destructive runs require explicit `confirm: true`. |
+| `an5_cleanup` | `preview?: boolean`, `noSnapshot?: boolean`, `confirm: boolean` | Drops orphan views, blocking foreign keys, and tables not represented in the `.an5` schema (`db:cleanup`). Supports `preview: true` for dry-run output and `noSnapshot: true` to skip the automatic SQLite snapshot; destructive runs require explicit `confirm: true`. |
+| `an5_snapshot` | `action: string`, `file?: string`, `preview?: boolean`, `noSnapshot?: boolean`, `confirm: boolean` | Creates (`action: "create"`) or restores (`action: "restore"`) file-backed SQLite snapshots in `.an5/snapshots/`. Restore supports an optional filename in `file`, `preview: true`, and `noSnapshot: true`. |
 
 ---
 
@@ -265,7 +271,7 @@ Beyond the MCP server, the `an5-orm-vscode` extension provides dedicated develop
 
 - **Connections (`an5.connections`)**: Securely manage database profiles. Test live connections, set active profile for tasks and debug terminals, or remove stale credentials.
 - **Schema Explorer (`an5.schema`)**: Inspect parsed `.an5` models, primary keys, fields, and relations directly in the sidebar tree.
-- **Project Actions (`an5.actions`)**: Fast one-click shortcuts for `an5 generate`, `an5 push`, `an5 pull`, `an5 cleanup` (preview and execute), and MCP installation.
+- **Project Actions (`an5.actions`)**: Fast one-click shortcuts for `an5 generate`, `an5 push`, `an5 pull`, `an5 cleanup` (preview and execute), SQLite snapshot/restore (`db:snapshot list`/`create` and `db:restore --preview`/confirmed restore), and MCP installation.
 
 ### Agent Skills Synchronization
 
