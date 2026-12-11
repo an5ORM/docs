@@ -19,20 +19,51 @@ The AN5 ecosystem provides two sets of command-line tools:
 
 ## Core Schema Commands (an5Orm)
 
-Schema and database lifecycle operations run as npm scripts from the `an5Orm/` directory:
+Schema and database lifecycle operations are exposed by the published `@an5/orm` CLI through the `an5`, `an5-orm`, and `orm` binaries, and mirrored as npm scripts. In this repository run the scripts from `an5Orm/`; in a consuming project call the published CLI:
 
 ```bash
-cd an5Orm
-npm run <command>
+cd an5Orm && npm run <command>
+npx @an5/orm <command>
+```
+
+### 0. Project Bootstrap (`init`, `dev`)
+
+`init` creates a zero-config SQLite sandbox: `an5Orm.config.js` with an object-shaped `outputs.typescript` (`outputDir` + `metadataFile`), `.env` with `DATABASE_URL="sqlite:./dev.sqlite"`, and starter `.an5` schemas in `an5Schema/`.
+
+```bash
+# basic (default), rag-vector, or api
+npx @an5/orm init --template basic
+
+# Overwrite existing starter files
+npx @an5/orm init --force
+```
+
+The starter templates use SQLite-valid column types (`TEXT`, `BOOLEAN`, `DATETIME`, `VECTOR(1536)`). Unknown flags and template names are rejected, and existing files are kept unless `--force` is passed.
+
+`dev` initializes the sandbox when `an5Orm.config.js` is missing, then runs `db:push` and `generate` inside the target directory and prints the configured TypeScript output path:
+
+```bash
+npx @an5/orm dev
 ```
 
 ### 1. Code Generation (`generate`)
 
-Parses `.an5` schemas in `an5Schema/` and generates type-safe clients across all 8 target languages:
+Parses `.an5` schemas in `an5Schema/` and generates type-safe clients. With no `outputs` key in `an5Orm.config.js` (or no config file), every target is generated:
 
 ```bash
 # Generate all clients (TypeScript, Python, .NET, Go, Rust, Java, Kotlin, Swift)
 npm run generate
+```
+
+When `outputs` lists targets, `generate` emits only those, so a single-language project does not get seven unused client trees:
+
+```javascript
+outputs: {
+  typescript: {
+    outputDir: './generated/an5-client',
+    metadataFile: './generated/an5-client/an5Metadata.ts',
+  },
+},
 ```
 
 **Generated Artifacts:**

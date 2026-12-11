@@ -679,7 +679,14 @@ For detailed tool documentation, see [AI Agent Tools]({{ '/guides/agent-tools/' 
 
 ## CLI & Automation Commands
 
-Schema/database workflows run as npm scripts from the `an5Orm/` directory or workspace root, while delivery, tunneling, and dashboard operations run via `an5-cli` (`npx an5-cli`).
+Schema/database workflows run through the published `@an5/orm` CLI (`npx @an5/orm <command>`) or its npm-script mirrors from the `an5Orm/` directory and workspace root, while delivery, tunneling, and dashboard operations run via `an5-cli` (`npx an5-cli`).
+
+### Project Bootstrap
+
+| Command | Description |
+|---------|-------------|
+| `npx @an5/orm init [--template basic\|rag-vector\|api] [--force]` | Create a zero-config SQLite sandbox: `an5Orm.config.js`, `.env`, and starter `.an5` schemas |
+| `npx @an5/orm dev` | Initialize when needed, run `db:push`, then `generate` and report the configured TypeScript output path |
 
 ### Schema Management
 

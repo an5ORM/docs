@@ -63,6 +63,8 @@ module.exports = {
 };
 ```
 
+`outputs` also defines the generation scope: when it lists targets, `generate` writes only those targets; omit it (or run without a config file) to generate all eight languages. The CLI and generator load `.env` through `dotenv`, so `DATABASE_URL` can live there instead of in the config.
+
 ### Validation
 
 The file is checked before anything uses it, so a mistyped key or a wrong type
