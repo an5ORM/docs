@@ -136,6 +136,27 @@ npm run db:cleanup -- --no-snapshot
 
 On file-backed SQLite databases, `db:push`, `db:migrate:apply`, `db:migrate:rollback`, and `db:cleanup` automatically checkpoint WAL state and save a pre-mutation backup in `.an5/snapshots/` (retaining the 5 most recent snapshots per database file) unless `--preview`/`--dry-run` or `--no-snapshot` is passed.
 
+### 7. SQLite Snapshots & Restore (`db:snapshot`, `db:restore`)
+
+Inspect, manually create, and safely restore `.an5/snapshots/*.bak` backups for file-backed SQLite databases:
+
+```bash
+# List available snapshots for the configured SQLite database
+npm run db:snapshot -- list
+
+# Checkpoint WAL and save a manual snapshot
+npm run db:snapshot -- create
+
+# Preview restoring the latest snapshot (no files modified)
+npm run db:restore -- --preview
+
+# Restore the latest snapshot (saves a pre-restore backup and clears -wal/-shm/-journal sidecars)
+npm run db:restore
+
+# Restore a specific snapshot filename without saving a pre-restore backup
+npm run db:snapshot -- restore dev.sqlite.2026-12-10T20-00-00-000Z.bak --no-snapshot
+```
+
 ---
 
 ## Workspace & Release CLI (an5-cli)

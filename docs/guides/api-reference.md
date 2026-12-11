@@ -695,6 +695,8 @@ Schema/database workflows run as npm scripts from the `an5Orm/` directory or wor
 | `npm run db:migrate:rollback` | Roll back the latest applied migration; pass `-- --preview`, `-- --no-snapshot`, `-- 3`, or `-- --to <file>` |
 | `npm run db:migrate:status` | Show migration status |
 | `npm run db:cleanup` | Drop orphan views and tables not represented in schema; pass `-- --preview` (or `-- --dry-run`) to print the DROP statements or `-- --no-snapshot` to skip SQLite backup copies |
+| `npm run db:snapshot` | Manage `.an5/snapshots/*.bak` backups on file-backed SQLite (`list`, `create`, `restore [<file>] [--preview] [--no-snapshot]`) |
+| `npm run db:restore` | Shorthand for `db:snapshot restore`: preview (`-- --preview`) or restore a SQLite snapshot while clearing `-wal`/`-shm`/`-journal` sidecars |
 
 ### Development
 

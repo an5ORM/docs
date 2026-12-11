@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented `db:snapshot` (`list`, `create`, `restore`) and `db:restore` SQLite snapshot management and sidecar cleanup in `cli.md`, `api-reference.md`, `providers.md`, and `feature-status.md`.
 - Documented automatic pre-mutation SQLite snapshots (`.an5/snapshots/*.bak`) and `--no-snapshot` support across `db:push`, `db:migrate:apply`, `db:migrate:rollback`, and `db:cleanup` in `cli.md`, `feature-status.md`, `providers.md`, and `api-reference.md`.
 - Documented Java `ModelClient`/`ViewClient` convenience overloads and `an5Client` SQLite runtime verification across all eight generated client languages (including Java, Kotlin, and Swift) in `feature-status.md`.
 - Documented opt-in destructive migration workflows (`--allow-destructive` on `db:migrate diff` / `db:migrate generate` and `allowDestructive` on MCP `an5_migrate`) across `cli.md`, `feature-status.md`, and `vscode-mcp.md`.
