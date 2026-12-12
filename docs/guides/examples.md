@@ -179,7 +179,7 @@ the `.an5` files, the installed `@an5/orm` and `DATABASE_URL`.
 Read-only tools are also the only ones a model can call freely, so always check
 which tool ran before approving a schema change.
 
-For detailed configuration (Cursor, Claude Desktop), security policies, and parameter specifications for all 18 tools, see the [VS Code MCP Server Guide]({{ '/guides/vscode-mcp/' | relative_url }}).
+For detailed configuration (Cursor, Claude Desktop), security policies, and parameter specifications for all 21 tools, see the [VS Code MCP Server Guide]({{ '/guides/vscode-mcp/' | relative_url }}).
 
 ## Next Steps
 
