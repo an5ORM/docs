@@ -698,8 +698,8 @@ Schema/database workflows run through the published `@an5/orm` CLI (`npx @an5/or
 | `npm run db:seed` | Seed database with sample data |
 | `npm run db:migrate diff` | Compare schema with database |
 | `npm run db:migrate:generate` | Generate migration SQL |
-| `npm run db:migrate:apply` | Apply pending migration files; pass `-- --preview` to preview SQL or `-- --no-snapshot` to skip SQLite backup copies |
-| `npm run db:migrate:rollback` | Roll back the latest applied migration; pass `-- --preview`, `-- --no-snapshot`, `-- 3`, or `-- --to <file>` |
+| `npm run db:migrate:apply` | Apply pending migration files; pass `-- --preview` to preview SQL, `-- --no-snapshot` to skip backup copies, or `-- --yes` (`-y`) to skip interactive confirmation prompts on destructive migrations |
+| `npm run db:migrate:rollback` | Roll back applied migrations; pass `-- --preview`, `-- --no-snapshot`, `-- --yes` (`-y`), `-- 3`, or `-- --to <file>` |
 | `npm run db:migrate:status` | Show migration status |
 | `npm run db:cleanup` | Drop orphan views and tables not represented in schema; pass `-- --preview` (or `-- --dry-run`) to print the DROP statements or `-- --no-snapshot` to skip SQLite backup copies |
 | `npm run db:snapshot` | Manage `.an5/snapshots/*.bak` backups on file-backed SQLite (`list`, `create`, `restore [<file>] [--preview] [--no-snapshot]`) |

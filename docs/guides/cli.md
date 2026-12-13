@@ -124,11 +124,13 @@ npm run db:migrate:generate -- --allow-destructive
 npm run db:migrate:apply
 npm run db:migrate:apply -- --preview
 npm run db:migrate:apply -- --no-snapshot
+npm run db:migrate:apply -- --yes
 
 # Roll back migrations
 npm run db:migrate:rollback
 npm run db:migrate:rollback -- --preview
 npm run db:migrate:rollback -- --no-snapshot
+npm run db:migrate:rollback -- --yes
 npm run db:migrate:rollback -- 3
 npm run db:migrate:rollback -- --to 2026-08-11T10-00-00_migration.sql
 
@@ -136,7 +138,7 @@ npm run db:migrate:rollback -- --to 2026-08-11T10-00-00_migration.sql
 npm run db:migrate:status
 ```
 
-Destructive operations (`DROP COLUMN`, `DROP TABLE`, `DROP VIEW`, stale `DROP INDEX` / `DROP CONSTRAINT`) remain commented out by default; pass `--allow-destructive` to `diff` or `generate` to emit executable `DROP` SQL with risk warnings and explicit manual-rollback markers in `-- migrate:down`.
+Destructive operations (`DROP COLUMN`, `DROP TABLE`, `DROP VIEW`, stale `DROP INDEX` / `DROP CONSTRAINT`) remain commented out by default; pass `--allow-destructive` to `diff` or `generate` to emit executable `DROP` SQL with risk warnings and explicit manual-rollback markers in `-- migrate:down`. Before running executable destructive SQL (`DROP`, `TRUNCATE`, `ALTER COLUMN` / `MODIFY COLUMN`), `db:migrate:apply` and `db:migrate:rollback` list the affected statements, prompt for interactive confirmation in TTY sessions unless `--yes` (`-y`) is passed, and on non-SQLite providers (`mssql`, `postgres`, `mysql`) write bounded pre-mutation JSON row backups in `.an5/snapshots/pre-migrate-*.json` (retaining the 5 newest backups, up to 1,000 rows per affected table) unless `--no-snapshot` is passed.
 
 Concurrent runs are serialized per provider: SQL Server takes an exclusive
 application lock, PostgreSQL a transaction-scoped advisory lock, MySQL a
