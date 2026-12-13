@@ -200,15 +200,15 @@ await agent.executeTool('generateClientCode', {
 
 ## analyzeSchema
 
-Analyze schema for design issues.
+Analyze schema for design issues using `@an5/orm`'s `SchemaParser` (honoring `schemaPath`, composite/multiple `@@index` directives, `@unique`/`@index` modifiers, and `@relation(fields: [...])` foreign keys while excluding read-only `view` blocks).
 
 ```typescript
 await agent.executeTool('analyzeSchema', {
   schemaPath: 'an5Schema'
 });
-// Returns: { 
+// Returns: {
 //   issues: [...],
-//   summary: { totalModels, totalFields, missingPrimaryKeys }
+//   summary: { totalModels, totalFields, totalRelations, missingPrimaryKeys, missingIndexes }
 // }
 ```
 
