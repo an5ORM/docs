@@ -271,7 +271,7 @@ Beyond the MCP server, the `an5-orm-vscode` extension provides dedicated develop
 
 - **Connections (`an5.connections`)**: Securely manage database profiles. Test live connections, set active profile for tasks and debug terminals, or remove stale credentials.
 - **Schema Explorer (`an5.schema`)**: Inspect parsed `.an5` models, primary keys, fields, and relations directly in the sidebar tree.
-- **Project Actions (`an5.actions`)**: Fast one-click shortcuts for `an5 generate`, `an5 push`, `an5 pull`, `an5 cleanup` (preview and execute), SQLite snapshot/restore (`db:snapshot list`/`create` and `db:restore --preview`/confirmed restore), and MCP installation.
+- **Project Actions (`an5.actions`)**: Fast one-click shortcuts for `an5 generate`, `an5 push` (`--dry-run` preview and confirmed push), `an5 pull`, `an5 migrate` (`status`, `diff`, `generate`, `apply --preview`/confirmed `apply`, `rollback --preview`/confirmed `rollback`), `an5 seed`, `an5 cleanup` (preview and execute), SQLite snapshot/restore (`db:snapshot list`/`create` and `db:restore --preview`/confirmed restore), and MCP installation.
 
 ### Agent Skills Synchronization
 

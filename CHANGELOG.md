@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented VS Code extension UI parity for `db:push --dry-run` (`an5.pushPreview`), `db:migrate` (`status`, `diff`, `generate`, `apply --preview`, `apply`, `rollback --preview`, `rollback`), and `db:seed` (`an5.seed`) across `vscode-mcp.md` and `feature-status.md`.
 - Documented SQL Server `db:pull`/`db:migrate` parity details (byte-length `VARCHAR`/`CHAR` vs UTF-16 lengths, `DATETIME2`/`TIME`/`DATETIMEOFFSET` scale, native `VECTOR(n)`, covered/filtered indexes, schema-qualified views, and view-comment stripping) in `providers.md`, and corrected the remaining MCP tool count to 21 in `examples.md`.
 - Documented dedicated SQL Server (`mssql`) `db:pull` and `db:migrate` test coverage and SQL Server pull/migration parity across `feature-status.md`.
 - Documented VS Code extension SQLite snapshot/restore commands (`an5.snapshotList`, `an5.snapshotCreate`, `an5.restorePreview`, `an5.restore`), MCP tools (`an5_list_snapshots`, `an5_preview_restore`, `an5_snapshot` — 21 MCP tools total), and `noSnapshot` support across `vscode-mcp.md` and `feature-status.md`.
