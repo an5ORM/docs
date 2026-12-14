@@ -169,22 +169,28 @@ npm run db:cleanup -- --no-snapshot
 
 On file-backed SQLite databases, `db:push`, `db:migrate:apply`, `db:migrate:rollback`, and `db:cleanup` automatically checkpoint WAL state and save a pre-mutation backup in `.an5/snapshots/` (retaining the 5 most recent snapshots per database file) unless `--preview`/`--dry-run` or `--no-snapshot` is passed.
 
-### 7. SQLite Snapshots & Restore (`db:snapshot`, `db:restore`)
+### 7. Snapshots & Restore (`db:snapshot`, `db:restore`)
 
-Inspect, manually create, and safely restore `.an5/snapshots/*.bak` backups for file-backed SQLite databases:
+Inspect, manually create, and safely restore database snapshots in `.an5/snapshots/`:
+
+- **File-backed SQLite**: stores binary `.an5/snapshots/*.bak` backups with WAL checkpointing and removes stale `-wal`/`-shm`/`-journal` sidecars on restore.
+- **SQL Server, PostgreSQL, and MySQL**: exports paginated logical JSON dumps (`data-dump-<provider>.*.json`) across user tables without the 1,000-row migration cap (optional `--tables`, `--page-size`, and `--max-rows`), and restores rows atomically inside transactions in foreign-key-safe order (child-first delete, parent-first insert, automatic SQL Server `SET IDENTITY_INSERT`, and interactive/`--yes` confirmation on non-SQLite databases).
 
 ```bash
-# List available snapshots for the configured SQLite database
+# List available snapshots for the active database/provider
 npm run db:snapshot -- list
 
-# Checkpoint WAL and save a manual snapshot
+# Create a manual SQLite .bak copy or a full paginated non-SQLite JSON dump
 npm run db:snapshot -- create
 
-# Preview restoring the latest snapshot (no files modified)
+# Dump specific non-SQLite tables with custom paging or an optional row cap
+npm run db:snapshot -- create --tables users,orders --page-size 500
+
+# Preview restoring the latest snapshot (no files or rows modified)
 npm run db:restore -- --preview
 
-# Restore the latest snapshot (saves a pre-restore backup and clears -wal/-shm/-journal sidecars)
-npm run db:restore
+# Restore the latest snapshot (saves a pre-restore backup automatically)
+npm run db:restore -- --yes
 
 # Restore a specific snapshot filename without saving a pre-restore backup
 npm run db:snapshot -- restore dev.sqlite.2026-12-10T20-00-00-000Z.bak --no-snapshot
