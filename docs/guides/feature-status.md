@@ -12,16 +12,16 @@ This page summarizes what is currently implemented, published, and still maturin
 
 | Package | Registry | Latest | Status | Notes |
 |---|---|---|---|---|
-| `@an5/orm` | npm | `1.5.1` | Published | Core ORM runtime, schema parser, multi-language generator, migrations |
+| `@an5/orm` | npm | `1.6.0` | Published | Core ORM runtime, schema parser, multi-language generator, migrations |
 | `@an5/adapters` | npm | `0.3.2` | Published | Runtime database adapters for TypeScript plus packaged Python/.NET/Go/Rust/Java/Kotlin/Swift sources |
-| `@an5/agent` | npm | `0.3.2` | Published | AI database agent with 8 consolidated schema, query, database, retrieval and code-generation tools |
-| `an5-orm-vscode` | VS Code Marketplace | `1.3.7` | Published | Syntax, formatter, snippets, and native Model Context Protocol (MCP) server |
+| `@an5/agent` | npm | `0.3.3` | Published | AI database agent with 8 consolidated schema, query, database, retrieval and code-generation tools |
+| `an5-orm-vscode` | VS Code Marketplace | `1.3.10` | Published | Syntax, formatter, snippets, Project Actions, and native Model Context Protocol (MCP) server (Open VSX `1.3.11`) |
 | `an5-cli` | npm | `0.2.1` | Published | Workspace automation, changelog generation, and local management UI |
 | `an5-tasks` | npm | `1.0.0` | Published | Genkit v1.42+ task workflows for schema issues and review generation |
-| `an5-client` | npm | `0.2.0` | Published | Generated multi-language clients and the harness that compiles and runs them |
+| `an5-client` | npm | `0.2.1` | Published | Generated multi-language clients and the harness that compiles and runs them |
 | `an5-adapters` | PyPI | `0.3.2` | Published | Python runtime wheel/sdist; `pip install an5-adapters` |
-| `an5-orm` | PyPI | `1.5.1` | Published | Python core ORM wheel/sdist; `pip install an5-orm` |
-| `an5-client` | PyPI | `0.2.0` | Published | Python generated-client runtime wheel/sdist |
+| `an5-orm` | PyPI | `1.6.0` | Published | Python core ORM wheel/sdist; `pip install an5-orm` |
+| `an5-client` | PyPI | `0.2.1` | Published | Python generated-client runtime wheel/sdist |
 | `an5-adapters` | crates.io | `0.1.0` | Published | Rust adapter runtime; `cargo add an5-adapters`, docs on [docs.rs](https://docs.rs/an5-adapters) |
 | `an5-adapters-java` | Maven Central | `0.3.2` | Published | JDBC runtime under `io.github.an5orm`, with sources, javadoc and GPG signatures |
 | `an5-adapters-kotlin` | Maven Central | `0.3.2` | Published | Kotlin runtime over the Java adapter, published beside the Java artifact as `io.github.an5orm:an5-adapters-kotlin` |

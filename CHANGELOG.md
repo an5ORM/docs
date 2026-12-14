@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Updated published package versions (`@an5/orm` `1.6.0`, `@an5/agent` `0.3.3`, `an5-client` `0.2.1`, `an5-orm-vscode` `1.3.10` / Open VSX `1.3.11`) in `feature-status.md`.
 - Documented `schema({ action: 'relations' })` relation `description` metadata, the `An5Agent.process()` default-schema fallback for client-code requests, and `@@unique` handling in `analyzeSchema` in `agent-tools.md`.
 - Documented `analyzeSchema`'s shared `@an5/orm` `SchemaParser` parity (composite/multiple `@@index`, `@unique`, `@relation(fields: [...])` FKs, and `view` exclusion) and full summary shape in `agent-tools.md`.
 - Documented destructive `db:migrate apply`/`rollback` confirmation prompts (`--yes` / `-y`) and non-SQLite pre-mutation JSON row-data backups (`.an5/snapshots/pre-migrate-*.json`) across `cli.md`, `api-reference.md`, and `feature-status.md`.
