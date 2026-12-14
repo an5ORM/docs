@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented `schema({ action: 'relations' })` relation `description` metadata, the `An5Agent.process()` default-schema fallback for client-code requests, and `@@unique` handling in `analyzeSchema` in `agent-tools.md`.
 - Documented `analyzeSchema`'s shared `@an5/orm` `SchemaParser` parity (composite/multiple `@@index`, `@unique`, `@relation(fields: [...])` FKs, and `view` exclusion) and full summary shape in `agent-tools.md`.
 - Documented destructive `db:migrate apply`/`rollback` confirmation prompts (`--yes` / `-y`) and non-SQLite pre-mutation JSON row-data backups (`.an5/snapshots/pre-migrate-*.json`) across `cli.md`, `api-reference.md`, and `feature-status.md`.
 - Documented VS Code extension UI parity for `db:push --dry-run` (`an5.pushPreview`), `db:migrate` (`status`, `diff`, `generate`, `apply --preview`, `apply`, `rollback --preview`, `rollback`), and `db:seed` (`an5.seed`) across `vscode-mcp.md` and `feature-status.md`.

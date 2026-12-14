@@ -63,6 +63,10 @@ await agent.executeTool('schema', {
 // Returns: { relations: [...] }
 ```
 
+Each relation reports its model/field endpoints and the relation `type`. When the
+schema declares `@description(...)` on the relation, the text is returned as
+`description`.
+
 ---
 
 ## query
@@ -185,7 +189,9 @@ await agent.executeTool('generateClientCode', {
 The tool runs the real `@an5/orm` generator, so its output matches
 `npm run generate` — the same files, with the same relations, filters and
 metadata. Without `outputDir` it generates into a temporary directory, reads the
-artifacts back and cleans up.
+artifacts back and cleans up. When `An5Agent.process()` routes a client-code
+request without an explicit `schemaPath`, it resolves the project's default
+`an5Schema/` (or `schema/`) directory automatically.
 
 ```typescript
 // Write straight into the project
@@ -200,7 +206,7 @@ await agent.executeTool('generateClientCode', {
 
 ## analyzeSchema
 
-Analyze schema for design issues using `@an5/orm`'s `SchemaParser` (honoring `schemaPath`, composite/multiple `@@index` directives, `@unique`/`@index` modifiers, and `@relation(fields: [...])` foreign keys while excluding read-only `view` blocks).
+Analyze schema for design issues using `@an5/orm`'s `SchemaParser` (honoring `schemaPath`, composite/multiple `@@index` and `@@unique` directives, `@unique`/`@index` modifiers, and `@relation(fields: [...])` foreign keys while excluding read-only `view` blocks).
 
 ```typescript
 await agent.executeTool('analyzeSchema', {
