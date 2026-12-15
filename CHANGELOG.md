@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Updated the sample MCP server path in `vscode-mcp.md` to the current VS Code Marketplace extension version (`1.3.10`).
 - Documented `.NET` URI connection normalization (`postgres://` / `sqlserver://`) and live PostgreSQL + SQL Server compiled `.NET` client and relation integration coverage (`test:integration:live:dotnet`) in `feature-status.md`.
 - Documented non-SQLite paginated logical JSON dump and FK-safe restore support in `db:snapshot` / `db:restore` (`--tables`, `--page-size`, `--max-rows`, `--yes`/`-y`, pre-restore backups, and SQL Server `IDENTITY_INSERT`) across `cli.md`, `api-reference.md`, and `feature-status.md`.
 - Updated published package versions (`@an5/orm` `1.6.0`, `@an5/agent` `0.3.3`, `an5-client` `0.2.1`, `an5-orm-vscode` `1.3.10` / Open VSX `1.3.11`) in `feature-status.md`.

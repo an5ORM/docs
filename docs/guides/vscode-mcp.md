@@ -107,7 +107,7 @@ When running **AN5: Install MCP Server** or inspecting via **AN5: Show MCP Serve
       "type": "stdio",
       "command": "/usr/bin/node",
       "args": [
-        "~/.vscode/extensions/an5orm.an5-orm-vscode-1.3.7/dist/mcp/server.js"
+        "~/.vscode/extensions/an5orm.an5-orm-vscode-1.3.10/dist/mcp/server.js"
       ],
       "cwd": "${workspaceFolder}"
     }
