@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented Rust PostgreSQL connection normalization, `UPDATE`/aggregate fixes, and live PostgreSQL compiled Rust client & adapter integration coverage (`test:integration:live:rust`) in `feature-status.md`.
 - Documented the Go generator's native SQL Server `@pN` placeholders (`@p1`, `@p2`, ...) in `feature-status.md` and `providers.md`.
 - Documented Python PostgreSQL/MSSQL URI normalization, autocommit/pagination fixes, and live PostgreSQL client & adapter integration coverage (`test:integration:live:python`) in `feature-status.md`.
 - Documented Go URI/DSN normalization (`NormalizeDsn`, `NormalizePostgresDsn`, `NormalizeMssqlDsn`) and live PostgreSQL + SQL Server compiled Go client and adapter integration coverage (`test:integration:live:go`) in `feature-status.md`.
