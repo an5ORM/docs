@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented Python PostgreSQL/MSSQL URI normalization, autocommit/pagination fixes, and live PostgreSQL client & adapter integration coverage (`test:integration:live:python`) in `feature-status.md`.
 - Documented Go URI/DSN normalization (`NormalizeDsn`, `NormalizePostgresDsn`, `NormalizeMssqlDsn`) and live PostgreSQL + SQL Server compiled Go client and adapter integration coverage (`test:integration:live:go`) in `feature-status.md`.
 - Documented Java/Kotlin JDBC URI normalization (`JdbcUrls`) and live PostgreSQL + SQL Server compiled Java client and adapter integration coverage (`test:integration:live:java`) in `feature-status.md`.
 - Updated the sample MCP server path in `vscode-mcp.md` to the current VS Code Marketplace extension version (`1.3.10`).
