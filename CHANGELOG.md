@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented the Go generator's native SQL Server `@pN` placeholders (`@p1`, `@p2`, ...) in `feature-status.md` and `providers.md`.
 - Documented Python PostgreSQL/MSSQL URI normalization, autocommit/pagination fixes, and live PostgreSQL client & adapter integration coverage (`test:integration:live:python`) in `feature-status.md`.
 - Documented Go URI/DSN normalization (`NormalizeDsn`, `NormalizePostgresDsn`, `NormalizeMssqlDsn`) and live PostgreSQL + SQL Server compiled Go client and adapter integration coverage (`test:integration:live:go`) in `feature-status.md`.
 - Documented Java/Kotlin JDBC URI normalization (`JdbcUrls`) and live PostgreSQL + SQL Server compiled Java client and adapter integration coverage (`test:integration:live:java`) in `feature-status.md`.

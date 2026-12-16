@@ -60,7 +60,7 @@ DATABASE_URL=sqlserver://localhost:1433;database=mydb;user=sa;password=YourPassw
 ### Features & Capabilities
 * **Dialect**: Microsoft Transact-SQL (T-SQL).
 * **Pagination**: Uses `ORDER BY ... OFFSET {skip} ROWS FETCH NEXT {take} ROWS ONLY`.
-* **Parameters**: Placeholders `@p_0`, `@p_1` or `?`.
+* **Parameters**: Placeholders `@p_0`/`@p_1` (TypeScript), `@p1`/`@p2` (Go), or `?`.
 * **Types**: Supports `INT`, `BIGINT`, `NVARCHAR`, `VARCHAR`, `BIT`, `DATETIME2`, `VARBINARY`.
 * **Schema Tools**: Full support for `db:push`, `db:pull`, `db:migrate:*`, `db:cleanup`, and schema catalog reflection via `sys.*`.
 * **Pull & migrate parity**: `db:pull` keeps byte-length `VARCHAR`/`CHAR` sizes (only UTF-16 `NVARCHAR`/`NCHAR` halve `max_length`), preserves non-default `DATETIME2`/`TIME`/`DATETIMEOFFSET` scale and native `VECTOR(n)`, writes covered/filtered indexes as `@@index(..., include: [...], filter: "...")`, and qualifies view names with their schema. `db:migrate` reads `vector_dimensions`/`vector_base_type_desc`, normalizes SQL Server type whitespace, `VECTOR(n, float32)` and the default `(7)` scale, and strips leading `--`/`/* */` comments before comparing view bodies, so a pulled schema diffs in sync without spurious `ALTER COLUMN` or `CREATE_VIEW` changes.
