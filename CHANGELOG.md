@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented Rust MySQL dialect (`Dialect::Mysql`) and live MySQL 8.4 adapter + generated Rust client integration coverage (`test:integration:live:rust`) in `feature-status.md`.
 - Documented live SQL Server ODBC (`pyodbc` + `msodbcsql18`) Python adapter and generated Python client integration coverage (`test:integration:live:python`) in `feature-status.md`.
 - Documented live PostgreSQL & SQL Server Kotlin adapter and compiled Kotlin client integration coverage (`test:integration:live:kotlin`) in `feature-status.md`.
 - Documented Rust PostgreSQL connection normalization, `UPDATE`/aggregate fixes, and live PostgreSQL compiled Rust client & adapter integration coverage (`test:integration:live:rust`) in `feature-status.md`.
