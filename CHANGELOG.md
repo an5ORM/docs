@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented live SQL Server ODBC (`pyodbc` + `msodbcsql18`) Python adapter and generated Python client integration coverage (`test:integration:live:python`) in `feature-status.md`.
 - Documented live PostgreSQL & SQL Server Kotlin adapter and compiled Kotlin client integration coverage (`test:integration:live:kotlin`) in `feature-status.md`.
 - Documented Rust PostgreSQL connection normalization, `UPDATE`/aggregate fixes, and live PostgreSQL compiled Rust client & adapter integration coverage (`test:integration:live:rust`) in `feature-status.md`.
 - Documented the Go generator's native SQL Server `@pN` placeholders (`@p1`, `@p2`, ...) in `feature-status.md` and `providers.md`.
