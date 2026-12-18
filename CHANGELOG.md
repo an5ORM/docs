@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented Go MySQL dialect (`DialectMysql`, `NormalizeMysqlDsn`) and live MySQL 8.4 adapter + compiled Go client integration coverage (`test:integration:live:go`) in `feature-status.md`.
 - Documented streaming gzip (`.json.gz`) logical snapshot compression (`--compress` / `--gzip` / `-z`) and updated the `Migration workflow` Known Gap in `cli.md`, `api-reference.md`, and `feature-status.md`.
 - Documented Rust MySQL dialect (`Dialect::Mysql`) and live MySQL 8.4 adapter + generated Rust client integration coverage (`test:integration:live:rust`) in `feature-status.md`.
 - Documented live SQL Server ODBC (`pyodbc` + `msodbcsql18`) Python adapter and generated Python client integration coverage (`test:integration:live:python`) in `feature-status.md`.
