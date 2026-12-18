@@ -702,7 +702,7 @@ Schema/database workflows run through the published `@an5/orm` CLI (`npx @an5/or
 | `npm run db:migrate:rollback` | Roll back applied migrations; pass `-- --preview`, `-- --no-snapshot`, `-- --yes` (`-y`), `-- 3`, or `-- --to <file>` |
 | `npm run db:migrate:status` | Show migration status |
 | `npm run db:cleanup` | Drop orphan views and tables not represented in schema; pass `-- --preview` (or `-- --dry-run`) to print the DROP statements or `-- --no-snapshot` to skip SQLite backup copies |
-| `npm run db:snapshot` | Manage `.an5/snapshots/*.bak` backups on file-backed SQLite or streamed logical `.json` / `.json.gz` dumps on SQL Server, PostgreSQL, and MySQL (`list`, `create [--tables a,b] [--page-size <n>] [--max-rows <n>] [--compress | -z]`, `restore [<file>] [--preview] [--no-snapshot] [--yes]`) |
+| `npm run db:snapshot` | Manage `.an5/snapshots/*.bak` backups on file-backed SQLite or streamed logical `.json` / `.json.gz` dumps on SQL Server, PostgreSQL, and MySQL (`list`, `create [--tables a,b] [--page-size <n>] [--max-rows <n>] [--compress \| --gzip \| -z]`, `restore [<file>] [--preview] [--no-snapshot] [--yes]`) |
 | `npm run db:restore` | Shorthand for `db:snapshot restore`: preview (`-- --preview`) or restore a SQLite `.bak` backup (clearing `-wal`/`-shm`/`-journal` sidecars) or a non-SQLite logical `.json` / `.json.gz` snapshot (`-- --yes`) |
 
 ### Development
