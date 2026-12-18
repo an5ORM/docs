@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented Java & Kotlin MySQL dialect (`Dialect.MYSQL`, `JdbcUrls` MySQL/MariaDB normalization) and live MySQL 8.4 adapter + compiled client integration coverage (`test:integration:live:java`, `test:integration:live:kotlin`) in `feature-status.md`.
 - Documented Go MySQL dialect (`DialectMysql`, `NormalizeMysqlDsn`) and live MySQL 8.4 adapter + compiled Go client integration coverage (`test:integration:live:go`) in `feature-status.md`.
 - Documented streaming gzip (`.json.gz`) logical snapshot compression (`--compress` / `--gzip` / `-z`) and updated the `Migration workflow` Known Gap in `cli.md`, `api-reference.md`, and `feature-status.md`.
 - Documented Rust MySQL dialect (`Dialect::Mysql`) and live MySQL 8.4 adapter + generated Rust client integration coverage (`test:integration:live:rust`) in `feature-status.md`.
