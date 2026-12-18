@@ -174,7 +174,7 @@ On file-backed SQLite databases, `db:push`, `db:migrate:apply`, `db:migrate:roll
 Inspect, manually create, and safely restore database snapshots in `.an5/snapshots/`:
 
 - **File-backed SQLite**: stores binary `.an5/snapshots/*.bak` backups with WAL checkpointing and removes stale `-wal`/`-shm`/`-journal` sidecars on restore.
-- **SQL Server, PostgreSQL, and MySQL**: exports paginated logical JSON dumps (`data-dump-<provider>.*.json`) across user tables without the 1,000-row migration cap (optional `--tables`, `--page-size`, and `--max-rows`), and restores rows atomically inside transactions in foreign-key-safe order (child-first delete, parent-first insert, automatic SQL Server `SET IDENTITY_INSERT`, and interactive/`--yes` confirmation on non-SQLite databases).
+- **SQL Server, PostgreSQL, and MySQL**: streams paginated logical JSON dumps (`data-dump-<provider>.*.json`) or gzip-compressed dumps (`*.json.gz` with `--compress` / `-z` / `--gzip`) across user tables page by page without the 1,000-row migration cap (optional `--tables`, `--page-size`, `--max-rows`, and `--compress`), and restores rows atomically inside transactions in foreign-key-safe order (child-first delete, parent-first insert, automatic SQL Server `SET IDENTITY_INSERT`, and interactive/`--yes` confirmation on non-SQLite databases).
 
 ```bash
 # List available snapshots for the active database/provider
@@ -183,8 +183,8 @@ npm run db:snapshot -- list
 # Create a manual SQLite .bak copy or a full paginated non-SQLite JSON dump
 npm run db:snapshot -- create
 
-# Dump specific non-SQLite tables with custom paging or an optional row cap
-npm run db:snapshot -- create --tables users,orders --page-size 500
+# Stream a gzip-compressed logical dump for specific non-SQLite tables
+npm run db:snapshot -- create --tables users,orders --page-size 500 --compress
 
 # Preview restoring the latest snapshot (no files or rows modified)
 npm run db:restore -- --preview
