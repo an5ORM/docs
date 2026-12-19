@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented Python MySQL `%s` placeholders in `queries.md` and `providers.md`, and added the MySQL JDBC driver (`com.mysql:mysql-connector-j`) to the Java client setup in `client-languages.md`.
 - Documented Python MySQL 8.4 dialect (`DIALECT_MYSQL`, `mysql/provider.py`) and live MySQL 8.4 adapter + generated Python client integration coverage (`test:integration:live:python`) in `feature-status.md`.
 - Documented Java & Kotlin MySQL dialect (`Dialect.MYSQL`, `JdbcUrls` MySQL/MariaDB normalization) and live MySQL 8.4 adapter + compiled client integration coverage (`test:integration:live:java`, `test:integration:live:kotlin`) in `feature-status.md`.
 - Documented Go MySQL dialect (`DialectMysql`, `NormalizeMysqlDsn`) and live MySQL 8.4 adapter + compiled Go client integration coverage (`test:integration:live:go`) in `feature-status.md`.

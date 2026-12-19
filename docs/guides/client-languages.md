@@ -267,11 +267,11 @@ npm install @an5/adapters @an5/orm
 ```
 
 Add `an5Adapters/java/src/main/java` and `an5Client/java` to your source root, and the JDBC
-driver for your database (`org.xerial:sqlite-jdbc`, `org.postgresql:postgresql`, or
-`com.microsoft.sqlserver:mssql-jdbc`). `an5Adapters/java` ships its own `pom.xml`, so
-Maven and Gradle can resolve it as a module instead. The runtime itself has no dependencies
-at all — which is what lets one adapter serve all three engines, and what keeps it usable on
-Android.
+driver for your database (`org.xerial:sqlite-jdbc`, `org.postgresql:postgresql`,
+`com.mysql:mysql-connector-j`, or `com.microsoft.sqlserver:mssql-jdbc`). `an5Adapters/java`
+ships its own `pom.xml`, so Maven and Gradle can resolve it as a module instead. The runtime
+itself has no dependencies at all — which is what lets one adapter serve all four engines,
+and what keeps it usable on Android.
 
 Releases publish it to Maven Central as `io.github.an5orm:an5-adapters-java` (live since
 `0.2.13`), so a build only needs `mavenCentral()`. To work on the runtime itself, install it
