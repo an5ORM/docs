@@ -47,8 +47,11 @@ Generate your client using `npm run generate` from `an5Orm/`.
 
 {% when 'dotnet' %}
 ```bash
-# Add AN5 ADO.NET and ORM abstractions
+# Add the ADO.NET provider(s) for your database(s)
 dotnet add package Microsoft.Data.SqlClient
+dotnet add package MySqlConnector
+dotnet add package Npgsql
+dotnet add package Microsoft.Data.Sqlite
 ```
 Generate your C# entities and `An5DbContext` using `npm run generate`.
 
