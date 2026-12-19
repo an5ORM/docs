@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented MySQL 8.4 generated migration preflight checks across `ALTER_COLUMN`, required `ADD_COLUMN`, and `ADD_UNIQUE` in `feature-status.md`.
 - Documented `.NET` MySQL 8.4 dialect support (`Dialect.Mysql`, `An5Dialect.Mysql`, `MysqlEngine`, `MySqlConnector`, `NormalizeMysql`) and live MySQL 8.4 adapter + compiled `.NET` client integration coverage (`test:integration:live:dotnet`) in `feature-status.md` and `getting-started.md`.
 - Documented Python MySQL `%s` placeholders in `queries.md` and `providers.md`, and added the MySQL JDBC driver (`com.mysql:mysql-connector-j`) to the Java client setup in `client-languages.md`.
 - Documented Python MySQL 8.4 dialect (`DIALECT_MYSQL`, `mysql/provider.py`) and live MySQL 8.4 adapter + generated Python client integration coverage (`test:integration:live:python`) in `feature-status.md`.
