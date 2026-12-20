@@ -24,7 +24,7 @@ AN5 ORM supports relational databases, Google Sheets serverless tables, and 6 de
 |---|---|---|---|---|---|---|
 | **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **SQL Server** | `sqlserver://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
-| **MySQL** | `mysql://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?`, `%s` | In-memory fallback | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **MySQL** | `mysql://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?`, `%s`, `@name` | In-memory fallback | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **SQLite** | `sqlite://`, `.db`, `.sqlite` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **Google Sheets** | `googlesheets://` | In-memory query | Array slicing | N/A | Not supported | Serverless sync |
 | **Vector DBs** (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus) | `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://` | Vector Engine | Vector `topK` | N/A | Native Vector Store / ANN | Vector indexing |
@@ -81,7 +81,7 @@ DATABASE_URL=mariadb://user:password@localhost:3306/mydb
 * **Dialect**: MySQL 8.0+ and MariaDB 10.5+.
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Identifiers**: Enclosed in backticks (`` `table`.`column` ``).
-* **Parameters**: Positional `?` placeholders in TypeScript, Go, Java, Kotlin, and Rust; `%s` in Python.
+* **Parameters**: Positional `?` placeholders in TypeScript, Go, Java, Kotlin, and Rust; `%s` in Python; named `@name` placeholders in .NET.
 * **Types**: Supports `INT`, `BIGINT`, `DECIMAL`, `VARCHAR`, `TEXT`, `ENUM`, `SET`, `BIT`, `TINYINT(1)` for boolean, `DATETIME`, `JSON`, `BLOB` and spatial types.
 * **Schema Tools**: Full support for `db:push`, `db:pull`, `db:migrate:*`, and `db:cleanup` across tables, columns (`MODIFY COLUMN`), named unique constraints and indexes (`map:`), defaults, and views. `db:pull` reads `information_schema`, maps `tinyint(1)` to `BOOLEAN`, keeps `ENUM`/`SET`/`BIT(n)` and precision (`DECIMAL(p,s)`, `DATETIME(n)`), and preserves `AUTO_INCREMENT`, `uuid()`/`CURRENT_TIMESTAMP` defaults and `b'1'`/`b'0'` bit literals.
 
