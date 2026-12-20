@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented VS Code extension & MCP tool parity (`an5_snapshot` logical dump `compress`/`tables`/`pageSize`/`maxRows` options, `--yes` forwarding on confirmed restores/migrations, and cross-provider snapshot/restore descriptions) in `vscode-mcp.md` and `feature-status.md`.
 - Documented streaming SAX snapshot inspection and row-by-row `.json`/`.json.gz` restore in `feature-status.md`.
 - Documented MySQL 8.4 generated migration preflight checks across `ALTER_COLUMN`, required `ADD_COLUMN`, and `ADD_UNIQUE` in `feature-status.md`.
 - Documented `.NET` MySQL 8.4 dialect support (`Dialect.Mysql`, `An5Dialect.Mysql`, `MysqlEngine`, `MySqlConnector`, `NormalizeMysql`), named `@name` MySQL placeholders in `providers.md`, and live MySQL 8.4 adapter + compiled `.NET` client integration coverage (`test:integration:live:dotnet`) in `feature-status.md` and `getting-started.md`.
