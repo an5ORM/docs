@@ -7,6 +7,7 @@
 - Updated `.NET adapter` notes in `feature-status.md` to cover `#nullable enable` across all 6 external `.NET` vector providers, `Qdrant`/`Pinecone`/`Milvus` metadata hydration and upsert parity, and offline HTTP wire smoke tests in `npm run test:dotnet -w an5Adapters`.
 
 ### Added
+- Documented Swift adapter REST vector provider parity (`HttpVectorStoreClient` `health`/`upsert`/`search`/`delete` across `NBase`, `Qdrant`, `Chroma`, `Pinecone`, `Weaviate`, and `Milvus`, `NBaseIds.resolve`, and offline transport tests in `npm run test:swift -w an5Adapters`) in `feature-status.md`.
 - Documented VS Code extension & MCP tool parity (`an5_snapshot` logical dump `compress`/`tables`/`pageSize`/`maxRows` options, `--yes` forwarding on confirmed restores/migrations, and cross-provider snapshot/restore descriptions) in `vscode-mcp.md` and `feature-status.md`.
 - Documented streaming SAX snapshot inspection and row-by-row `.json`/`.json.gz` restore in `feature-status.md`.
 - Documented MySQL 8.4 generated migration preflight checks across `ALTER_COLUMN`, required `ADD_COLUMN`, and `ADD_UNIQUE` in `feature-status.md`.
