@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Updated `Swift adapter` notes in `feature-status.md` to cover URL path decoding, blank query param filtering, `Milvus` `dbName` search forwarding and response code validation, `NBase` JSON health status checks, and `Weaviate` GraphQL error checking in `npm run test:swift -w an5Adapters`.
 - Updated `.NET adapter` notes in `feature-status.md` to cover URL path decoding, blank query param filtering, optional `Pinecone` namespace omission, `Milvus` `dbName`/code/filter-escaping hardening, `NBase` JSON health status checks, and expanded 6-provider offline HTTP wire tests in `npm run test:dotnet -w an5Adapters`.
 - Updated `Python adapter` notes in `feature-status.md` to cover external `VectorStoreProvider` support across all 6 vector backends (`NBase`, `Qdrant`, `Chroma`, `Pinecone`, `Weaviate`, `Milvus`), `NBase` `apiKey` parity, URL path decoding, Milvus `id`/`vector` metadata precedence and filter escaping, null-safe search responses, and offline `vector_providers.py` wire tests in `npm run test:python -w an5Adapters`.
 - Updated `Rust adapter` notes in `feature-status.md` to cover URL path/filter escaping, empty query parameter filtering, and full 6-provider offline `RecordingTransport` vector wire tests in `npm run test:rust -w an5Adapters`.
