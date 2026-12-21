@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Updated `Java adapter` notes in `feature-status.md` to cover vector provider `delete()`, metadata serialization parity across `NBase`/`Qdrant`/`Chroma`/`Pinecone`/`Weaviate`/`Milvus`, `resolveNBaseId()`, and offline mock-`Transport` wire tests in `npm run test:java -w an5Adapters`.
 - Updated `.NET adapter` notes in `feature-status.md` to cover `#nullable enable` across all 6 external `.NET` vector providers, `Qdrant`/`Pinecone`/`Milvus` metadata hydration and upsert parity, and offline HTTP wire smoke tests in `npm run test:dotnet -w an5Adapters`.
 
 ### Added
