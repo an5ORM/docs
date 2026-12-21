@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Updated `Go adapter` notes in `feature-status.md` to cover URL path decoding, blank query param filtering, `Milvus` non-zero `code` checks, and `Weaviate` GraphQL `errors` propagation in `npm run test:go -w an5Adapters`.
 - Updated `Java adapter` notes in `feature-status.md` to cover URL path decoding, blank query param filtering, `Milvus` `dbName` search forwarding and top-level JSON `code` checks, `NBase` JSON health status validation, and `Weaviate` GraphQL error checking in `npm run test:java -w an5Adapters`.
 - Updated `Swift adapter` notes in `feature-status.md` to cover URL path decoding, blank query param filtering, `Milvus` `dbName` search forwarding and response code validation, `NBase` JSON health status checks, and `Weaviate` GraphQL error checking in `npm run test:swift -w an5Adapters`.
 - Updated `.NET adapter` notes in `feature-status.md` to cover URL path decoding, blank query param filtering, optional `Pinecone` namespace omission, `Milvus` `dbName`/code/filter-escaping hardening, `NBase` JSON health status checks, and expanded 6-provider offline HTTP wire tests in `npm run test:dotnet -w an5Adapters`.
