@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Documented TypeScript vector provider parity hardening (`vector/http.ts` shared URL path decoding and blank-param filtering, `nbase/index.ts` `apiKey` fallback, and `MilvusVectorClient` `id`/`vector` precedence and `delete()` JSON escaping) in `an5Adapters`.
 - Updated `an5Adapters` compatibility notes for `mysql2` 3.27+ TypeScript loopback `allowPublicKeyRetrieval` handling alongside Go vector provider URL path decoding and validation.
 - Updated `Go adapter` notes in `feature-status.md` to cover URL path decoding, blank query param filtering, `Milvus` non-zero `code` checks, and `Weaviate` GraphQL `errors` propagation in `npm run test:go -w an5Adapters`.
 - Updated `Java adapter` notes in `feature-status.md` to cover URL path decoding, blank query param filtering, `Milvus` `dbName` search forwarding and top-level JSON `code` checks, `NBase` JSON health status validation, and `Weaviate` GraphQL error checking in `npm run test:java -w an5Adapters`.
