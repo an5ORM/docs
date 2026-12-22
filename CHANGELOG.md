@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Documented Kotlin `VectorProviders.nbaseId(model, id)` / `record()` helpers and hardened 6-provider offline vector protocol/error tests in `An5Smoke.kt` inside `feature-status.md`.
 - Updated `Rust adapter` notes in `feature-status.md` to cover `Milvus` JSON `code` status validation, `NBase` unhealthy `status` checks, `Weaviate` GraphQL `errors` propagation, and positive `timeoutMs` validation in `npm run test:rust -w an5Adapters`.
 - Documented TypeScript vector provider parity hardening (`vector/http.ts` shared URL path decoding and blank-param filtering, `nbase/index.ts` `apiKey` fallback, and `MilvusVectorClient` `id`/`vector` precedence and `delete()` JSON escaping) in `an5Adapters`.
 - Updated `an5Adapters` compatibility notes for `mysql2` 3.27+ TypeScript loopback `allowPublicKeyRetrieval` handling alongside Go vector provider URL path decoding and validation.
