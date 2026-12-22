@@ -181,7 +181,7 @@ On file-backed SQLite databases, `db:push`, `db:migrate:apply`, `db:migrate:roll
 Inspect, manually create, and safely restore database snapshots in `.an5/snapshots/`:
 
 - **File-backed SQLite**: stores binary `.an5/snapshots/*.bak` backups with WAL checkpointing and removes stale `-wal`/`-shm`/`-journal` sidecars on restore.
-- **SQL Server, PostgreSQL, and MySQL**: streams paginated logical JSON dumps (`data-dump-<provider>.*.json`) or gzip-compressed dumps (`*.json.gz` with `--compress` / `-z` / `--gzip`) across user tables page by page without the 1,000-row migration cap (optional `--tables`, `--page-size`, `--max-rows`, and `--compress`), and restores rows atomically inside transactions in foreign-key-safe order (child-first delete, parent-first insert, automatic SQL Server `SET IDENTITY_INSERT`, and interactive/`--yes` confirmation on non-SQLite databases).
+- **SQL Server, PostgreSQL, and MySQL**: streams paginated logical JSON dumps (`data-dump-<provider>.*.json`) or gzip-compressed dumps (`*.json.gz` with `--compress` / `-z` / `--gzip`) across user tables page by page without the 1,000-row migration cap (optional `--tables`, `--page-size`, `--max-rows`, and `--compress`), and restores rows atomically inside transactions in foreign-key-safe order (child-first delete, parent-first insert, automatic SQL Server `SET IDENTITY_INSERT` and PostgreSQL `OVERRIDING SYSTEM VALUE` plus serial/identity sequence synchronization, and interactive/`--yes` confirmation on non-SQLite databases).
 
 ```bash
 # List available snapshots for the active database/provider
