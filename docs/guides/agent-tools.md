@@ -208,6 +208,8 @@ await agent.executeTool('generateClientCode', {
 
 Analyze schema for design issues using `@an5/orm`'s `SchemaParser` (honoring `schemaPath`, composite/multiple `@@index` and `@@unique` directives, `@unique`/`@index` modifiers, and `@relation(fields: [...])` foreign keys while excluding read-only `view` blocks).
 
+The built-in fallback scanner used when `@an5/orm` is not resolved handles the same block syntax without truncating on braces: `@default("{}")` and `@description("... {}")` stay intact, triple-quoted view `@@sql("""...""")` blocks are skipped cleanly, parameterized and multi-word SQL types (`DECIMAL(10, 2)?`, `DOUBLE PRECISION`, `CHARACTER VARYING`, `TIMESTAMP WITH TIME ZONE`) are recognized, `@@schema("")` and `@unique(map: "...")` are parsed, and read-only views are excluded from analysis and schema counts.
+
 ```typescript
 await agent.executeTool('analyzeSchema', {
   schemaPath: 'an5Schema'

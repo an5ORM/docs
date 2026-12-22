@@ -128,6 +128,8 @@ When started, the MCP server analyzes your repository environment without requir
 3. **Database URL**: Automatically reads `DATABASE_URL` from active process environment variables or parses the workspace `.env` file.
 4. **Local Engine**: Detects the project's installed `@an5/orm` and `@an5/adapters` packages to ensure scripts run against the project's exact dependency versions.
 
+When `@an5/orm` is not resolved in the workspace, the built-in fallback `.an5` parser mirrors the ORM schema parser for `model` and `view` blocks: it handles braces inside attributes and triple-quoted `@@sql` blocks, empty schemas (`@@schema("")`), `@@map`, parenthesized/multi-word SQL types (`DECIMAL(10, 2)`, `DOUBLE PRECISION`), balanced attributes such as `@unique(map: "...")` and `@description("...")`, and read-only views (skipped by `an5_analyze_schema`).
+
 ---
 
 ## 3. Tool Reference (21 Tools)

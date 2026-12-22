@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- Documented SQL Server connection-string parity (native semicolon strings, RFC `sqlserver://`/`mssql://` URIs, and scheme-less ADO/ODBC keyword strings) and SQL-aware named `@name` parameter substitution across literals, comments, quoted identifiers, dollar-quoted blocks, and `@@` system variables in `providers.md`.
+- Documented cross-dialect `quote`/`quoteTable` identifier normalization (unwrapping `[...]`/`"..."`/backticks, preserving quoted dots, and stripping SQL Server's default `dbo.` prefix on SQLite and MySQL) in `schema.md`.
+- Documented brace-balanced `db:pull` model updates and schema parser hardening for braces in defaults/descriptions/filtered indexes, typed attributes, empty schemas, parameterized/multi-word types, triple-quoted view `@@sql`, and read-only view exclusion across `cli.md`, `agent-tools.md`, and `vscode-mcp.md`.
 - Reconciled `docs/guides/api-reference.md` and `docs/guides/agent-tools.md` with current package behavior: added `@an5/adapters/{java,kotlin,swift}` subpaths, listed all supported SQL and vector connection schemes (`mysql2://`, `mariadb://`, `postgresql://`, and 6 vector DBs), fixed `An5Agent` default tool count (`7` -> `8`) and 8-language `generateClientCode` comments, and updated `test:full` / `test:integration:live` summaries.
 - Documented 8-language source discovery and symbol extraction (`Java`, `Kotlin`, `Swift` parity) in `an5Cli`.
 - Documented schema-qualified table introspection (`parseTableReference()` for `schema.table` and quoted identifiers) and 8-language `an5_generate_client` metadata parity across `@an5/agent` and `an5-orm-vscode`.

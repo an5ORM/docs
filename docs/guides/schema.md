@@ -68,7 +68,11 @@ Table names follow the provider too. SQL Server is generated as `[dbo].[table]`,
 before; every other provider gets the bare `table`, because the brackets are SQL Server
 syntax — `[dbo].[users]` is invalid in PostgreSQL and fails on SQLite with "no such
 table: dbo.users". The adapter quotes the name for whichever dialect it is connected
-to. A model that declares `@@schema("main")` keeps that prefix everywhere.
+to. Pre-quoted identifiers using `[brackets]`, `"double quotes"`, or `` `backticks` ``
+are unwrapped and re-quoted for the active dialect, preserving dots inside quoted
+segments (`[odd].[na.me]`); SQL Server's default `dbo.` prefix is dropped on SQLite and
+MySQL, while non-default schemas and a model's `@@schema("main")` prefix are kept
+everywhere.
 
 <div class="example-tabs">
   <div class="example-tabs-header">

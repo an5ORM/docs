@@ -23,11 +23,13 @@ AN5 ORM supports relational databases, Google Sheets serverless tables, and 6 de
 | Provider | Protocol | Dialect | Pagination | Parameters | Vector Search | CLI Push / Pull / Migrate / Cleanup |
 |---|---|---|---|---|---|---|
 | **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
-| **SQL Server** | `sqlserver://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **SQL Server** | `sqlserver://`, `mssql://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **MySQL** | `mysql://`, `mysql2://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?`, `%s`, `@name` | In-memory fallback | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **SQLite** | `sqlite://`, `.db`, `.sqlite` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **Google Sheets** | `googlesheets://` | In-memory query | Array slicing | N/A | Not supported | Serverless sync |
 | **Vector DBs** (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus) | `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://` | Vector Engine | Vector `topK` | N/A | Native Vector Store / ANN | Vector indexing |
+
+Named parameters passed as a map (`adapter.exec(query, { id: 1 })`) bind `@name` placeholders to each driver's native form: PostgreSQL converts them to `$1, $2, ...`, MySQL and Google Sheets convert them to their positional placeholder, and SQL Server and SQLite bind `@name` natively. Substitution skips SQL string literals (including MySQL backslash and SQL doubled-quote escapes), quoted/bracketed identifiers, PostgreSQL dollar-quoted strings, `--`/`/* */` comments, `@@` system variables, and undeclared `@name` references; the latter are left in the SQL untouched.
 
 ---
 
@@ -54,11 +56,17 @@ DATABASE_URL=postgresql://user:password@localhost:5432/dbname
 
 ### Connection String
 ```ini
+# Semicolon-delimited native form
 DATABASE_URL=sqlserver://localhost:1433;database=mydb;user=sa;password=YourPassword123!;trustServerCertificate=true
+# RFC URI form with credentials, optional IPv6 host, database path, and query options
+DATABASE_URL=mssql://sa:YourPassword123%21@localhost:1433/mydb?encrypt=false&trustServerCertificate=true
+# ADO/ODBC keyword form (scheme-less)
+DATABASE_URL=Server=localhost,1433;Database=mydb;User ID=sa;Password=YourPassword123!;Encrypt=yes
 ```
 
 ### Features & Capabilities
 * **Dialect**: Microsoft Transact-SQL (T-SQL).
+* **Connection formats**: Accepts native `sqlserver://` semicolon strings, RFC `sqlserver://`/`mssql://` URIs (credentials, IPv6 hosts, database path segment, and query options), and schemaless ADO/ODBC keyword strings (`Server=host,port;Database=...`). In the TypeScript adapter, percent-encoded credentials and values are decoded and boolean/timeout options such as `Encrypt`/`TrustServerCertificate` (`true`/`false`/`1`/`0`/`yes`) and `Connection Timeout`/`Connect Timeout` (seconds) are normalized.
 * **Pagination**: Uses `ORDER BY ... OFFSET {skip} ROWS FETCH NEXT {take} ROWS ONLY`.
 * **Parameters**: Placeholders `@p_0`/`@p_1` (TypeScript), `@p1`/`@p2` (Go), or `?`.
 * **Types**: Supports `INT`, `BIGINT`, `NVARCHAR`, `VARCHAR`, `BIT`, `DATETIME2`, `VARBINARY`.

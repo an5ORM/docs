@@ -99,6 +99,13 @@ name before any catalog query runs:
 npm run db:pull
 ```
 
+Existing model and view blocks are located with brace-balanced scanning and their
+attributes are merged without clipping nested arguments. Models containing braces or
+nested parentheses in attributes — such as `@default("{}")`,
+`@description("... {}")`, filtered indexes, or `@default(now())` — are updated in place
+without truncating the block, dropping relations or duplicate `@@map` directives, or
+losing preserved `@default`/`@updatedAt` attributes.
+
 ### 4. Database Seeding (`db:seed`)
 
 Populates the database with test and development data:
