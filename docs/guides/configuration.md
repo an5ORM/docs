@@ -87,7 +87,7 @@ The connection string scheme selects the database provider and determines allowe
 
 - `sqlserver://` &rarr; SQL Server
 - `postgres://` or `postgresql://` &rarr; PostgreSQL
-- `mysql://` or `mariadb://` &rarr; MySQL
+- `mysql://`, `mysql2://`, or `mariadb://` &rarr; MySQL
 - `sqlite://` or `.sqlite`/`.db` path &rarr; SQLite
 - `googlesheets://` &rarr; Google Sheets
 - `nbase://` &rarr; NBase vector database

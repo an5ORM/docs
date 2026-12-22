@@ -24,7 +24,7 @@ AN5 ORM supports relational databases, Google Sheets serverless tables, and 6 de
 |---|---|---|---|---|---|---|
 | **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **SQL Server** | `sqlserver://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
-| **MySQL** | `mysql://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?`, `%s`, `@name` | In-memory fallback | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **MySQL** | `mysql://`, `mysql2://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?`, `%s`, `@name` | In-memory fallback | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **SQLite** | `sqlite://`, `.db`, `.sqlite` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **Google Sheets** | `googlesheets://` | In-memory query | Array slicing | N/A | Not supported | Serverless sync |
 | **Vector DBs** (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus) | `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://` | Vector Engine | Vector `topK` | N/A | Native Vector Store / ANN | Vector indexing |
@@ -73,6 +73,8 @@ DATABASE_URL=sqlserver://localhost:1433;database=mydb;user=sa;password=YourPassw
 ### Connection String
 ```ini
 DATABASE_URL=mysql://user:password@localhost:3306/mydb
+# or
+DATABASE_URL=mysql2://user:password@localhost:3306/mydb
 # or
 DATABASE_URL=mariadb://user:password@localhost:3306/mydb
 ```
