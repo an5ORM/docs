@@ -118,7 +118,7 @@ DATABASE_URL=./dev.db
 
 ### Features & Capabilities
 * **Dialect**: SQLite3 embedded engine.
-* **Connection formats**: Accepts `sqlite://`/`sqlite:` and `file:` URIs, `:memory:`, bare file paths ending in `.db`/`.sqlite`/`.sqlite3`, and ADO `Data Source=...` strings. The TypeScript adapter strips `file:`/`sqlite:` prefixes and query parameters and extracts `Data Source=...` when resolving the database path. SQL Server `Data Source=<host>,<port>;Initial Catalog=...` stays SQL Server; only `Data Source=:memory:` or a database-file suffix resolves to SQLite.
+* **Connection formats**: Accepts `sqlite://`/`sqlite:` and `file:` URIs, `:memory:`, bare file paths ending in `.db`/`.sqlite`/`.sqlite3`, and ADO `Data Source=...` strings. Both the TypeScript adapter and `@an5/orm`'s SQLite snapshot tools strip `file:`/`sqlite:` prefixes (including `//localhost/`), query/fragment parameters, and extract `Data Source=...` when resolving the database path. SQL Server `Data Source=<host>,<port>;Initial Catalog=...` stays SQL Server; only `Data Source=:memory:` or a database-file suffix resolves to SQLite.
 * **Zero Configuration**: No standalone database server required; operates directly on local disk or `:memory:`.
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Parameters**: Positional `?` placeholders.

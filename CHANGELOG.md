@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Documented `@an5/orm` SQLite snapshot/restore resolution parity for `file:`/`sqlite:` query parameters, `//localhost/` URIs, and ADO `Data Source=...` strings in `providers.md`.
 - Documented PostgreSQL `OVERRIDING SYSTEM VALUE` insertion and serial/identity sequence resets during `db:restore` / `restoreDataSnapshot()` in `cli.md` and `feature-status.md`.
 - Documented ADO/ODBC keyword and SQLite `file:` URI detection parity across `@an5/adapters` runtimes (TypeScript, Python, .NET, Go, Rust, Java/Kotlin, Swift), `@an5/orm` `detectProvider()`, and regenerated `.NET` clients (`An5Provider.Detect()`), including SQL Server `Data Source=<host>` preservation (`IsSqliteDataSource`) in `providers.md`, `configuration.md`, `schema.md`, `api-reference.md`, `troubleshooting.md`, `agent-tools.md`, and `feature-status.md`.
 - Documented TypeScript pool option parsing for PostgreSQL/MySQL ADO strings and SQLite `file:`/`sqlite:`/`Data Source=` path normalization, plus Java `JdbcUrls` PostgreSQL ADO-to-JDBC conversion (`Search Path`, `SSL Mode`, timeouts) and SQLite `Data Source`/`isMemory()` handling in `providers.md` and `feature-status.md`.
