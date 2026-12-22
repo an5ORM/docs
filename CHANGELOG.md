@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Reconciled `docs/guides/api-reference.md` and `docs/guides/agent-tools.md` with current package behavior: added `@an5/adapters/{java,kotlin,swift}` subpaths, listed all supported SQL and vector connection schemes (`mysql2://`, `mariadb://`, `postgresql://`, and 6 vector DBs), fixed `An5Agent` default tool count (`7` -> `8`) and 8-language `generateClientCode` comments, and updated `test:full` / `test:integration:live` summaries.
 - Documented 8-language source discovery and symbol extraction (`Java`, `Kotlin`, `Swift` parity) in `an5Cli`.
 - Documented schema-qualified table introspection (`parseTableReference()` for `schema.table` and quoted identifiers) and 8-language `an5_generate_client` metadata parity across `@an5/agent` and `an5-orm-vscode`.
 - Documented `mysql2://` connection strings alongside `mysql://` and `mariadb://` in `docs/guides/configuration.md` and `docs/guides/providers.md`, matching runtime detection across `@an5/adapters` and `an5-orm-vscode`.

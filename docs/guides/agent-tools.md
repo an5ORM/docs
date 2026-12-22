@@ -73,7 +73,7 @@ schema declares `@description(...)` on the relation, the text is returned as
 
 Work with SQL queries.
 
-Generated SQL is dialect-aware: `mssql`/`tsql`, `postgres`/`postgresql`, `mysql` and
+Generated SQL is dialect-aware: `mssql`/`tsql`, `postgres`/`postgresql`, `mysql`/`mysql2`/`mariadb` and
 `sqlite` are all supported. The dialect comes from `ToolContext.connectionString` when
 one is set, otherwise it is read off the SQL you pass in, defaulting to `mssql`.
 `generate` also grounds itself in the project `.an5` schema at `ToolContext.schemaPath`
@@ -181,7 +181,7 @@ Generate type-safe client code from schema, for any language the ORM supports:
 ```typescript
 await agent.executeTool('generateClientCode', {
   schemaPath: 'an5Schema',
-  language: 'rust'  // or 'typescript' | 'python' | 'dotnet' | 'golang'
+  language: 'rust'  // or 'typescript' | 'python' | 'dotnet' | 'golang' | 'java' | 'kotlin' | 'swift'
 });
 // Returns: { success: true, files: [...], message: '...' }
 ```
@@ -315,7 +315,7 @@ await agent.executeTool('task', {
 ```typescript
 import { An5Agent } from '@an5/agent';
 
-// Registers the 7 default tools; optionally pass extra tools
+// Registers the 8 default tools; optionally pass extra tools
 const agent = new An5Agent();
 
 // Ask questions in natural language

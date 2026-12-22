@@ -521,7 +521,7 @@ and can also be used standalone. The full public API is exported from the packag
 
 | Function | Description |
 |----------|-------------|
-| `createAn5Adapter(config)` | Create an adapter from `An5AdapterConfig`. Detects the dialect from the config `type` or from a `connectionString` scheme (`sqlserver://`, `postgres://`, `mysql://`, `sqlite://`, `googlesheets://`) |
+| `createAn5Adapter(config)` | Create an adapter from `An5AdapterConfig`. Detects the dialect from the config `type` or from a `connectionString` scheme (`sqlserver://`, `mssql://`, `postgres://`, `postgresql://`, `mysql://`, `mysql2://`, `mariadb://`, `sqlite://`, `googlesheets://`, `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://`) |
 | `createAn5SheetsAdapter(config)` | Create a Google Sheets adapter from `An5SheetsAdapterConfig` |
 | `parseSheetsConnectionString(url)` | Parse a `googlesheets://` connection string into `An5SheetsAdapterConfig` |
 
@@ -584,6 +584,9 @@ The package also exposes scoped entry points:
 | `@an5/adapters/dotnet` | Packaged .NET adapter facade source |
 | `@an5/adapters/golang` | Packaged Go adapter facade source |
 | `@an5/adapters/rust` | Packaged Rust adapter Cargo crate |
+| `@an5/adapters/java` | Packaged Java JDBC adapter sources (`pom.xml`) |
+| `@an5/adapters/kotlin` | Packaged Kotlin adapter sources (`build.gradle.kts`) |
+| `@an5/adapters/swift` | Packaged SwiftPM SQLite + vector adapter sources |
 | `@an5/adapters/vector` | Unified vector store factory (`createVectorStore`) and providers |
 | `@an5/adapters/nbase` | NBase dialect adapter |
 | `@an5/adapters/qdrant` | Qdrant vector client |
@@ -648,7 +651,7 @@ import { An5Agent } from '@an5/agent';
 const agent = new An5Agent(tools?: Tool[]);
 ```
 
-Registers the 7 default tools unless overridden; custom tools can be appended.
+Registers the 8 default tools unless overridden; custom tools can be appended.
 
 ### Methods
 
@@ -713,8 +716,8 @@ The following are workspace-root scripts (run from the repository root, not from
 |---------|-------|-------------|
 | `npm run build` | workspace root | Build all workspace packages |
 | `npm test` | `an5Orm/` or workspace root | Run tests (an5Orm) or the full workspace suite |
-| `npm run test:full` | workspace root | Run workspace tests plus generator, package smoke, and Python/.NET/Go compile gates |
-| `npm run test:integration:live` | workspace root | Run live adapter Postgres/SQL Server checks plus ORM SQL Server relation/transaction/vector fallback checks when database URLs are configured |
+| `npm run test:full` | workspace root | Run workspace tests plus generator, package smoke, and Python/.NET/Go/Rust/Java/Kotlin/Swift adapter & client gates |
+| `npm run test:integration:live` | workspace root | Run live adapter and ORM pull/migration integration checks across PostgreSQL, MySQL, and SQL Server when database URLs are configured |
 | `npm run ui` | workspace root | Start local UI |
 
 ### Release
