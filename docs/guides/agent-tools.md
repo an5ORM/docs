@@ -76,6 +76,10 @@ Work with SQL queries.
 Generated SQL is dialect-aware: `mssql`/`tsql`, `postgres`/`postgresql`, `mysql`/`mysql2`/`mariadb` and
 `sqlite` are all supported. The dialect comes from `ToolContext.connectionString` when
 one is set, otherwise it is read off the SQL you pass in, defaulting to `mssql`.
+Connection strings may be URIs (`postgres://`/`postgresql://`, `mysql://`/`mysql2://`/`mariadb://`,
+`sqlserver://`/`mssql://`, `sqlite:`/`file:`) or ADO keyword strings (`Port=3306` for
+MySQL; `Host=...` with `Port=5432`/`DbName=`/`SslMode=` for PostgreSQL; `Server=` or
+`Data Source=` for SQL Server).
 `generate` also grounds itself in the project `.an5` schema at `ToolContext.schemaPath`
 — it resolves `@@map` physical table names and `@relation` foreign-key joins rather than
 guessing them — so set `schemaPath` if you want joins that match your schema.

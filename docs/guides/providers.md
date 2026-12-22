@@ -22,10 +22,10 @@ AN5 ORM supports relational databases, Google Sheets serverless tables, and 6 de
 
 | Provider | Protocol | Dialect | Pagination | Parameters | Vector Search | CLI Push / Pull / Migrate / Cleanup |
 |---|---|---|---|---|---|---|
-| **PostgreSQL** | `postgres://`, `postgresql://` | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
-| **SQL Server** | `sqlserver://`, `mssql://` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
-| **MySQL** | `mysql://`, `mysql2://`, `mariadb://` | MySQL / MariaDB | `LIMIT / OFFSET` | `?`, `%s`, `@name` | In-memory fallback | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
-| **SQLite** | `sqlite://`, `.db`, `.sqlite` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **PostgreSQL** | `postgres://`, `postgresql://`, libpq/ADO | Postgres SQL | `LIMIT / OFFSET` | `%s`, `$1` | Native via `pgvector` | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **SQL Server** | `sqlserver://`, `mssql://`, `ADO/ODBC` | T-SQL | `OFFSET ... FETCH` | `@p_0`, `?` | Native (2025) / In-memory | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **MySQL** | `mysql://`, `mysql2://`, `mariadb://`, ADO | MySQL / MariaDB | `LIMIT / OFFSET` | `?`, `%s`, `@name` | In-memory fallback | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
+| **SQLite** | `sqlite://`, `sqlite:`, `file:`, `.db`, `.sqlite`, ADO `Data Source=` | SQLite3 | `LIMIT / OFFSET` | `?` | Native (sqlite-vec / built-in distance functions / `json_each`) | `db:push`, `db:pull`, `db:migrate`, `db:cleanup` |
 | **Google Sheets** | `googlesheets://` | In-memory query | Array slicing | N/A | Not supported | Serverless sync |
 | **Vector DBs** (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus) | `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://` | Vector Engine | Vector `topK` | N/A | Native Vector Store / ANN | Vector indexing |
 
@@ -40,10 +40,13 @@ Named parameters passed as a map (`adapter.exec(query, { id: 1 })`) bind `@name`
 DATABASE_URL=postgres://user:password@localhost:5432/dbname?sslmode=disable
 # or
 DATABASE_URL=postgresql://user:password@localhost:5432/dbname
+# or ADO / libpq keyword form
+DATABASE_URL=Host=localhost;Port=5432;Database=dbname;Username=user;Password=password;SSL Mode=Require
 ```
 
 ### Features & Capabilities
 * **Dialect**: Standard ANSI SQL with PostgreSQL extensions.
+* **Connection formats**: Accepts `postgres://`/`postgresql://` URIs and libpq/ADO keyword strings (`Host=...;Port=5432;Database=...;Username=...`). The TypeScript adapter maps either form to `pg.Pool` options (`SSL Mode`, `Timeout`/`Connection Timeout` in seconds), and the Java runtime converts ADO strings to `jdbc:postgresql://` URLs (including `Search Path` as `currentSchema`).
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Parameters**: Placeholder `%s` in Python, `$1, $2` in native drivers.
 * **Types**: Supports `INTEGER`, `BIGINT`, `TEXT`, `VARCHAR`, `BOOLEAN`, `TIMESTAMP WITH TIME ZONE`, `JSONB`, `BYTEA`.
@@ -66,7 +69,7 @@ DATABASE_URL=Server=localhost,1433;Database=mydb;User ID=sa;Password=YourPasswor
 
 ### Features & Capabilities
 * **Dialect**: Microsoft Transact-SQL (T-SQL).
-* **Connection formats**: Accepts native `sqlserver://` semicolon strings, RFC `sqlserver://`/`mssql://` URIs (credentials, IPv6 hosts, database path segment, and query options), and schemaless ADO/ODBC keyword strings (`Server=host,port;Database=...`). In the TypeScript adapter, percent-encoded credentials and values are decoded and boolean/timeout options such as `Encrypt`/`TrustServerCertificate` (`true`/`false`/`1`/`0`/`yes`) and `Connection Timeout`/`Connect Timeout` (seconds) are normalized.
+* **Connection formats**: Accepts native `sqlserver://` semicolon strings, RFC `sqlserver://`/`mssql://` URIs (credentials, IPv6 hosts, database path segment, and query options), and schemaless ADO/ODBC keyword strings (`Server=host,port;Database=...`). In the TypeScript adapter, percent-encoded credentials and values are decoded and boolean/timeout options such as `Encrypt`/`TrustServerCertificate` (`true`/`false`/`1`/`0`/`yes`) and `Connection Timeout`/`Connect Timeout` (seconds) are normalized. SQL Server `Data Source=sqlhost,1433;Initial Catalog=app` is detected as SQL Server rather than SQLite in every runtime and generated `.NET` client.
 * **Pagination**: Uses `ORDER BY ... OFFSET {skip} ROWS FETCH NEXT {take} ROWS ONLY`.
 * **Parameters**: Placeholders `@p_0`/`@p_1` (TypeScript), `@p1`/`@p2` (Go), or `?`.
 * **Types**: Supports `INT`, `BIGINT`, `NVARCHAR`, `VARCHAR`, `BIT`, `DATETIME2`, `VARBINARY`.
@@ -85,10 +88,13 @@ DATABASE_URL=mysql://user:password@localhost:3306/mydb
 DATABASE_URL=mysql2://user:password@localhost:3306/mydb
 # or
 DATABASE_URL=mariadb://user:password@localhost:3306/mydb
+# or ADO/ODBC keyword form
+DATABASE_URL=Server=localhost,3306;Database=mydb;User ID=root;Password=secret;SslMode=None
 ```
 
 ### Features & Capabilities
 * **Dialect**: MySQL 8.0+ and MariaDB 10.5+.
+* **Connection formats**: Accepts `mysql://`, `mysql2://`, and `mariadb://` URIs plus ADO/ODBC keyword strings (`Server=host,port;Database=...;User ID=...`; `AllowPublicKeyRetrieval`/`AllowUserVariables`). The TypeScript adapter parses ADO strings into `mysql2` pool options (TLS via `SslMode`, `Connect Timeout`/`Connection Timeout` in seconds) and enables `allowPublicKeyRetrieval` on loopback connections when no security option is set.
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Identifiers**: Enclosed in backticks (`` `table`.`column` ``).
 * **Parameters**: Positional `?` placeholders in TypeScript, Go, Java, Kotlin, and Rust; `%s` in Python; named `@name` placeholders in .NET.
@@ -102,12 +108,17 @@ DATABASE_URL=mariadb://user:password@localhost:3306/mydb
 ### Connection String
 ```ini
 DATABASE_URL=sqlite://./dev.db
+# or file URI
+DATABASE_URL=file:./dev.db?mode=rwc
+# or ADO keyword form
+DATABASE_URL=Data Source=./dev.db;Mode=ReadWrite
 # or relative file path
 DATABASE_URL=./dev.db
 ```
 
 ### Features & Capabilities
 * **Dialect**: SQLite3 embedded engine.
+* **Connection formats**: Accepts `sqlite://`/`sqlite:` and `file:` URIs, `:memory:`, bare file paths ending in `.db`/`.sqlite`/`.sqlite3`, and ADO `Data Source=...` strings. The TypeScript adapter strips `file:`/`sqlite:` prefixes and query parameters and extracts `Data Source=...` when resolving the database path. SQL Server `Data Source=<host>,<port>;Initial Catalog=...` stays SQL Server; only `Data Source=:memory:` or a database-file suffix resolves to SQLite.
 * **Zero Configuration**: No standalone database server required; operates directly on local disk or `:memory:`.
 * **Pagination**: Uses `LIMIT {take} OFFSET {skip}`.
 * **Parameters**: Positional `?` placeholders.

@@ -83,12 +83,12 @@ commands and the generator all read the file through this loader.
 
 ### Provider Detection
 
-The connection string scheme selects the database provider and determines allowed schema field types:
+The connection string selects the database provider and determines allowed schema field types:
 
-- `sqlserver://` &rarr; SQL Server
+- `sqlserver://`, `mssql://` &rarr; SQL Server
 - `postgres://` or `postgresql://` &rarr; PostgreSQL
 - `mysql://`, `mysql2://`, or `mariadb://` &rarr; MySQL
-- `sqlite://` or `.sqlite`/`.db` path &rarr; SQLite
+- `sqlite://`, `sqlite:`, `file:`, `:memory:`, or a `.sqlite`/`.sqlite3`/`.db` path &rarr; SQLite
 - `googlesheets://` &rarr; Google Sheets
 - `nbase://` &rarr; NBase vector database
 - `qdrant://` &rarr; Qdrant vector database
@@ -96,6 +96,16 @@ The connection string scheme selects the database provider and determines allowe
 - `pinecone://` &rarr; Pinecone vector database
 - `weaviate://` &rarr; Weaviate vector database
 - `milvus://` &rarr; Milvus vector database
+
+The generator's `detectProvider()` and the adapter runtimes also accept scheme-less
+ADO/ODBC keyword strings: PostgreSQL (`Host=...;Port=5432;...`, or `Host=...` with
+`Database`/`DBName`/`SSL Mode`/`Username`), MySQL (`Server=...;Port=3306;...`, or
+`AllowPublicKeyRetrieval=`/`AllowUserVariables=`), and SQLite
+(`Data Source=:memory:` or a `.sqlite`/`.sqlite3`/`.db` path). SQL Server
+`Data Source=<host>` strings stay SQL Server; only `Data Source=:memory:` or a
+database-file suffix resolves to SQLite. `file:` URIs ignore query parameters when
+resolving the SQLite path, and generated `.NET` clients apply the same
+`IsSqliteDataSource` rule in `An5Provider.Detect()`.
 
 ```ini
 # Selected provider connection string

@@ -48,10 +48,15 @@ model Post {
 ### Field Types
 
 Valid types depend on the database you are generating for. The provider is read from
-the connection string (`sqlserver://`, `postgres://`, `mysql://`, `sqlite://`,
-`googlesheets://`, or a path ending in `.sqlite`/`.sqlite3`/`.db`); with no connection
-string it is SQL Server. A type the provider does not have stops generation with the
-field that used it, instead of producing SQL the database rejects later.
+the connection string (`sqlserver://`/`mssql://`, `postgres://`/`postgresql://`,
+`mysql://`/`mysql2://`/`mariadb://`, `sqlite://`/`sqlite:`/`file:`, `googlesheets://`,
+vector schemes, a path ending in `.sqlite`/`.sqlite3`/`.db`, or an ADO/keyword string
+such as `Host=...;Port=5432;...` for PostgreSQL, `Server=...;Port=3306;...` for MySQL,
+or `Data Source=...` for SQLite when it names `:memory:` or a `.sqlite`/`.sqlite3`/`.db`
+file; SQL Server `Data Source=<host>` remains SQL Server). With no connection string it
+is SQL Server, and `detectProvider()` and generated `.NET` clients follow the same
+rules. A type the provider does not have stops generation with the field that used it,
+instead of producing SQL the database rejects later.
 
 This is stricter than before, and deliberately: one shared list used to accept
 `INTEGER` for SQL Server and `BIT` for SQLite, so a schema only failed once the

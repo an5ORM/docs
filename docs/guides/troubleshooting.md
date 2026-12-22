@@ -31,6 +31,12 @@ Solutions to common issues with database connections, schema validation, and run
 DATABASE_URL={% case provider %}{% when 'postgresql' %}postgres://user:password@localhost:5432/dbname?sslmode=disable{% when 'sqlserver' %}sqlserver://localhost:1433;database=mydb;user=sa;password=yourpassword;trustServerCertificate=true{% when 'mysql' %}mysql://user:password@localhost:3306/mydb{% when 'sqlite' %}sqlite:///absolute/path/to/database.db{% when 'googlesheets' %}googlesheets://spreadsheetId;clientEmail=sa@project.iam.gserviceaccount.com;privateKey=...{% when 'nbase' %}nbase://localhost:1307?token=secret{% when 'qdrant' %}qdrant://localhost:6333?collection=documents&apiKey=secret{% when 'chroma' %}chroma://localhost:8000?collection=documents{% when 'pinecone' %}pinecone://my-index-svc.region.pinecone.io?apiKey=pcsk_secret{% when 'weaviate' %}weaviate://localhost:8080?className=Document&apiKey=secret{% when 'milvus' %}milvus://localhost:19530?collection=documents&token=root:Milvus{% endcase %}
 ```
 
+All runtimes also accept ADO/ODBC keyword strings and SQLite `file:` URIs:
+PostgreSQL `Host=...;Port=5432;...`, MySQL `Server=...;Port=3306;...`, and SQLite
+`file:./app.db?...` or `Data Source=./app.db`. A SQL Server
+`Data Source=sqlhost,1433;Initial Catalog=app` remains SQL Server — only
+`Data Source=:memory:` or a `.db`/`.sqlite`/`.sqlite3` path is treated as SQLite.
+
 {% case provider %}
 {% when 'postgresql' %}
 **PostgreSQL specific notes:**

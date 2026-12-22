@@ -521,7 +521,7 @@ and can also be used standalone. The full public API is exported from the packag
 
 | Function | Description |
 |----------|-------------|
-| `createAn5Adapter(config)` | Create an adapter from `An5AdapterConfig`. Detects the dialect from the config `type` or from a `connectionString` scheme (`sqlserver://`, `mssql://`, `postgres://`, `postgresql://`, `mysql://`, `mysql2://`, `mariadb://`, `sqlite://`, `googlesheets://`, `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://`) |
+| `createAn5Adapter(config)` | Create an adapter from `An5AdapterConfig`. Detects the dialect from the config `type` or from `connectionString`: URI schemes (`sqlserver://`, `mssql://`, `postgres://`, `postgresql://`, `mysql://`, `mysql2://`, `mariadb://`, `sqlite://`/`sqlite:`/`file:`, `googlesheets://`, `nbase://`, `qdrant://`, `chroma://`, `pinecone://`, `weaviate://`, `milvus://`), bare SQLite paths/`:memory:`, and ADO/ODBC keyword strings (PostgreSQL `Host=...;Port=5432;...`, MySQL `Server=...;Port=3306;...`, SQLite `Data Source=` with `:memory:` or a database-file suffix; SQL Server `Data Source=<host>` stays SQL Server) |
 | `createAn5SheetsAdapter(config)` | Create a Google Sheets adapter from `An5SheetsAdapterConfig` |
 | `parseSheetsConnectionString(url)` | Parse a `googlesheets://` connection string into `An5SheetsAdapterConfig` |
 
