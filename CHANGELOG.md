@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Documented 8-language source discovery and symbol extraction (`Java`, `Kotlin`, `Swift` parity) in `an5Cli`.
 - Documented schema-qualified table introspection (`parseTableReference()` for `schema.table` and quoted identifiers) and 8-language `an5_generate_client` metadata parity across `@an5/agent` and `an5-orm-vscode`.
 - Documented `mysql2://` connection strings alongside `mysql://` and `mariadb://` in `docs/guides/configuration.md` and `docs/guides/providers.md`, matching runtime detection across `@an5/adapters` and `an5-orm-vscode`.
 - Documented connection-string and SQL dialect detection parity across `an5Agent` (`mysql2://`, `mariadb://`, MySQL/PostgreSQL ADO detection) and `@an5/orm` `detectProvider()` (`mysql2://`).
