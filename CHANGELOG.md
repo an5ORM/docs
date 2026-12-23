@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Fixed
+- Documented `create()` DB-generated / auto-increment primary-key retrieval, empty default inserts (`DEFAULT VALUES` / `() VALUES ()`), nested-create foreign-key binding to generated parent keys, and `.NET` `ResolveIdField` / `ResolveFieldName` handling in `crud.md`, `relations.md`, `api-reference.md`, and `feature-status.md` across TypeScript, Python, `.NET`, Go, Rust, Java/Kotlin, and Swift runtimes.
+- Documented read-only CTE (`WITH ... SELECT`) execution and expanded mutation guardrails (`TRUNCATE`, `REPLACE`, `GRANT`, `REVOKE`, `PRAGMA`, `ATTACH`, `DETACH`, `VACUUM`, `REINDEX`, `COPY`, `RETURNING`) in `@an5/agent`'s `database` tool and VS Code MCP `an5_query_database` / `an5_verify_query` across `agent-tools.md`, `vscode-mcp.md`, and `examples.md`.
 - Documented `@an5/orm` SQLite snapshot/restore resolution parity for `file:`/`sqlite:` query parameters, `//localhost/` URIs, and ADO `Data Source=...` strings in `providers.md`.
 - Documented PostgreSQL `OVERRIDING SYSTEM VALUE` insertion and serial/identity sequence resets during `db:restore` / `restoreDataSnapshot()` in `cli.md` and `feature-status.md`.
 - Documented ADO/ODBC keyword and SQLite `file:` URI detection parity across `@an5/adapters` runtimes (TypeScript, Python, .NET, Go, Rust, Java/Kotlin, Swift), `@an5/orm` `detectProvider()`, and regenerated `.NET` clients (`An5Provider.Detect()`), including SQL Server `Data Source=<host>` preservation (`IsSqliteDataSource`) in `providers.md`, `configuration.md`, `schema.md`, `api-reference.md`, `troubleshooting.md`, `agent-tools.md`, and `feature-status.md`.

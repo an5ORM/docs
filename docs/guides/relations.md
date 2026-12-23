@@ -160,6 +160,8 @@ const user = await db.user.create({
 });
 ```
 
+Child rows created in the same call receive the newly generated parent primary key, including numeric auto-increment/identity keys.
+
 {% when 'python' %}
 ### Include Relations in Python
 
@@ -237,6 +239,8 @@ user = db.user.create({
     }
 })
 ```
+
+Child rows created in the same call receive the newly generated parent primary key, including numeric auto-increment/identity keys.
 
 {% when 'dotnet' %}
 ### Querying Relations in C#

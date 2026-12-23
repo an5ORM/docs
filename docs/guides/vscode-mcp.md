@@ -202,8 +202,8 @@ Tools are organized into two distinct safety tiers:
 | `an5_read_schema_file` | `file: string` | Returns full raw text of a `.an5` file. Validates that the target path is strictly within the workspace root to prevent path traversal. |
 | `an5_describe_table` | `table: string` | Checks the schema model first; if absent, inspects physical database metadata directly. |
 | `an5_database_health` | *(none)* | Performs a round-trip connection probe, reporting connection state and latency in milliseconds. |
-| `an5_query_database` | `sql: string` | Executes read-only queries. Permits single-statement `SELECT` and read-only CTEs (`WITH ... SELECT`). Rejects multi-statements and mutation keywords (`INTO`, `INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `EXEC`). |
-| `an5_verify_query` | `sql: string` | Validates a read-only SELECT against the live database, returning `valid`, `columns`, `latencyMs`, `rowCount` and up to 5 `sampleRows`; on failure it returns the driver error plus a hint to inspect the schema or run `db:push`. |
+| `an5_query_database` | `sql: string` | Executes read-only queries. Permits single-statement `SELECT` and read-only CTEs (`WITH ... SELECT`, including `WITH RECURSIVE`). Rejects multi-statements and mutation keywords (`INTO`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `REPLACE`, `GRANT`, `REVOKE`, `EXEC`/`EXECUTE`, `CALL`, `PRAGMA`, `ATTACH`, `DETACH`, `VACUUM`, `REINDEX`, `COPY`, `RETURNING`, `OUTFILE`, `DUMPFILE`, `LOCK`), including data-modifying CTEs. |
+| `an5_verify_query` | `sql: string` | Validates a read-only `SELECT` or `WITH ... SELECT` CTE against the live database, returning `valid`, `columns`, `latencyMs`, `rowCount` and up to 5 `sampleRows`; on failure it returns the driver error plus a hint to inspect the schema or run `db:push`. |
 | `an5_preview_push` | *(none)* | Dry-runs `db:push` (`--dry-run`) and returns the DDL that would be applied, without touching the database. |
 | `an5_preview_cleanup` | *(none)* | Dry-runs `db:cleanup --preview` and lists orphan views, blocking foreign keys, and tables not in the `.an5` schema without dropping anything. |
 | `an5_list_snapshots` | *(none)* | Lists saved snapshots and logical dumps in `.an5/snapshots/` (SQLite `.bak` files or PostgreSQL/MySQL/SQL Server `.json`/`.json.gz` dumps via `db:snapshot list`), newest first. |
@@ -259,7 +259,7 @@ Add the server definition:
 ## 5. Security & Isolation Guarantees
 
 - **Path Traversal Protection**: File operations in `an5_read_schema_file` verify that canonical paths remain strictly within the workspace boundary. Relative escapes (`../`) and external symlinks are rejected.
-- **SQL Guardrails**: `an5_query_database` blocks schema-altering statements, chained semicolons, and write queries.
+- **SQL Guardrails**: `an5_query_database` and `an5_verify_query` accept a single read-only `SELECT` or `WITH ... SELECT` CTE and block schema-altering statements, chained semicolons, data-modifying CTEs, and write queries (including `TRUNCATE`, `REPLACE`, `RETURNING`, `PRAGMA`, `ATTACH`/`DETACH`, `VACUUM`, `REINDEX`, `COPY`, `GRANT`/`REVOKE`).
 - **Protocol Separation**: Standard output (`stdout`) is strictly reserved for JSON-RPC MCP messages. Diagnostic outputs and warnings are redirected to `stderr` (`[an5-orm-mcp]`) to prevent protocol corruption.
 - **Mandatory Human Confirmation**: Destructive operations cannot be executed autonomously by an AI agent; the parameter `confirm: true` must be explicitly approved.
 

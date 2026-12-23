@@ -133,11 +133,13 @@ Database operations.
 live introspection. Live introspection covers SQLite, MSSQL, PostgreSQL and MySQL and
 returns an `indexes` array next to `columns`.
 
+`execute` runs a single read-only `SELECT` or `WITH ... SELECT` CTE (including `WITH RECURSIVE`), with optional named `params`. Multi-statement input, executable comments, and mutation keywords (`INTO`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `REPLACE`, `GRANT`, `REVOKE`, `EXEC`/`EXECUTE`, `CALL`, `PRAGMA`, `ATTACH`, `DETACH`, `VACUUM`, `REINDEX`, `COPY`, `RETURNING`, `OUTFILE`, `DUMPFILE`, `LOCK`) are rejected, including data-modifying CTEs.
+
 ### Actions
 
 | Action | Description | Required Params |
 |--------|-------------|-----------------|
-| `execute` | Run SELECT query | `sql` |
+| `execute` | Run read-only `SELECT` or `WITH ... SELECT` CTE | `sql` |
 | `describe` | Get table structure | `tableName` |
 | `health` | Check connection | - |
 
@@ -151,6 +153,15 @@ await agent.executeTool('database', {
   connectionString: process.env.DATABASE_URL
 });
 // Returns: { success: true, rows: [...], rowCount: 10 }
+```
+
+**Execute a read-only CTE:**
+```typescript
+await agent.executeTool('database', {
+  action: 'execute',
+  sql: 'WITH recent AS (SELECT id, email FROM users) SELECT email FROM recent',
+  connectionString: process.env.DATABASE_URL
+});
 ```
 
 **Describe table (reads from schema first):**

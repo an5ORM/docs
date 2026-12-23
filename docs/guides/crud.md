@@ -188,6 +188,17 @@ print(user.id ?? "unknown")
 ```
 {% endcase %}
 
+### Auto-Increment, Default, and UUID Primary Keys
+
+When `create()` omits the primary key, the adapters follow the schema field type:
+
+- String/UUID primary keys (`@id @default(uuid())`) still receive a generated UUID before insert.
+- Numeric auto-increment/identity primary keys (`@default(autoincrement())`, `SERIAL`/`BIGSERIAL`, `IDENTITY`, `AUTO_INCREMENT`) are left to the database. `create()` returns the inserted row with the generated key using `INSERT ... RETURNING *` on PostgreSQL/SQLite, `OUTPUT INSERTED.*` (with trigger-table fallback) on SQL Server, or generated-key lookup on MySQL, falling back deterministically to the newest matching row when a driver returns no insert metadata.
+- Calling `create()` with empty data inserts a row from column defaults (`DEFAULT VALUES`, or `() VALUES ()` on MySQL).
+- Nested `create` relation writes bind child foreign keys to the newly generated parent key.
+
+In the generated `.NET` client, `Create(new Entity { ... })` omits an unset numeric `Id = 0`, resolves entity property names to registered schema field names (including `@map` aliases), and returns the persisted entity with its generated key.
+
 ### Create Many Records
 
 {% case code %}
