@@ -60,6 +60,8 @@ await db.$transaction(async (tx) => {
 });
 ```
 
+The transaction callback receives `tx`, which exposes the same CRUD operations and raw helpers (`$queryRawUnsafe`, `$executeRaw`, `$executeRawUnsafe`) on the transaction connection; `$begin()` handles expose the same raw helpers.
+
 ## Interactive Transactions ($begin, $commit, $rollback)
 
 Use `$begin()` when you need manual control over transaction boundaries across asynchronous steps:

@@ -104,8 +104,12 @@ ADO/ODBC keyword strings: PostgreSQL (`Host=...;Port=5432;...`, or `Host=...` wi
 (`Data Source=:memory:` or a `.sqlite`/`.sqlite3`/`.db` path). SQL Server
 `Data Source=<host>` strings stay SQL Server; only `Data Source=:memory:` or a
 database-file suffix resolves to SQLite. `file:` URIs ignore query parameters when
-resolving the SQLite path, and generated `.NET` clients apply the same
-`IsSqliteDataSource` rule in `An5Provider.Detect()`.
+resolving the SQLite path. Generated `.NET`, Go, and Rust clients apply the same
+connection detection and SQLite DSN rules: `IsSqliteDataSource` in `An5Provider.Detect()`,
+`detectDialect()`/`NormalizeSqliteDsn()` in Go, and `Dialect::detect()` in Rust. The generated
+Swift client resolves SQLite paths through `An5Db.path()`, which extracts ADO `Data Source=...`,
+strips `sqlite://`/`sqlite:` prefixes and query parameters, and preserves POSIX triple-slash
+absolute paths.
 
 ```ini
 # Selected provider connection string
@@ -230,7 +234,9 @@ let rows = try adapter.query("SELECT 1")
 
 The Swift runtime drives the system SQLite library, so the connection string is turned
 into a file path: `try An5Db(connectionString:)` is the generated client over the same
-adapter, and `db.an5` is that adapter itself.
+adapter, and `db.an5` is that adapter itself. Its path resolution accepts ADO
+`Data Source=...` strings, strips `sqlite://`/`sqlite:` prefixes and query parameters,
+and preserves `sqlite:///absolute/path` as an absolute path.
 {% endcase %}
 
 ## SQLite Vector Search

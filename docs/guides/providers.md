@@ -31,6 +31,8 @@ AN5 ORM supports relational databases, Google Sheets serverless tables, and 6 de
 
 Named parameters passed as a map (`adapter.exec(query, { id: 1 })`) bind `@name` placeholders to each driver's native form: PostgreSQL converts them to `$1, $2, ...`, MySQL and Google Sheets convert them to their positional placeholder, and SQL Server and SQLite bind `@name` natively. Substitution skips SQL string literals (including MySQL backslash and SQL doubled-quote escapes), quoted/bracketed identifiers, PostgreSQL dollar-quoted strings, `--`/`/* */` comments, `@@` system variables, and undeclared `@name` references; the latter are left in the SQL untouched.
 
+In the TypeScript adapter, `$queryRawUnsafe`, `$executeRaw`, and `$executeRawUnsafe` also accept positional values using dialect-native placeholders: `$1`, `$2`, ... on PostgreSQL (a placeholder may be reused or referenced out of order) and `?` on SQLite and MySQL. Translation skips string literals, quoted/bracketed identifiers, `--`/`/* */` comments, and PostgreSQL dollar-quoted blocks. Generated `.NET`, Go, and Rust clients apply the same connection detection and SQLite path rules as the adapters (`IsSqliteDataSource` in `An5Provider.Detect()`, Go `detectDialect()`/`NormalizeSqliteDsn()`, and Rust `Dialect::detect()`), including SQL Server `Data Source=<host>` preservation; generated Swift resolves its SQLite path through `An5Db.path()`, which extracts ADO `Data Source=...`, strips `sqlite://`/`sqlite:` prefixes and query parameters, and preserves POSIX absolute paths.
+
 ---
 
 ## 1. PostgreSQL
@@ -69,7 +71,7 @@ DATABASE_URL=Server=localhost,1433;Database=mydb;User ID=sa;Password=YourPasswor
 
 ### Features & Capabilities
 * **Dialect**: Microsoft Transact-SQL (T-SQL).
-* **Connection formats**: Accepts native `sqlserver://` semicolon strings, RFC `sqlserver://`/`mssql://` URIs (credentials, IPv6 hosts, database path segment, and query options), and schemaless ADO/ODBC keyword strings (`Server=host,port;Database=...`). In the TypeScript adapter, percent-encoded credentials and values are decoded and boolean/timeout options such as `Encrypt`/`TrustServerCertificate` (`true`/`false`/`1`/`0`/`yes`) and `Connection Timeout`/`Connect Timeout` (seconds) are normalized. SQL Server `Data Source=sqlhost,1433;Initial Catalog=app` is detected as SQL Server rather than SQLite in every runtime and generated `.NET` client.
+* **Connection formats**: Accepts native `sqlserver://` semicolon strings, RFC `sqlserver://`/`mssql://` URIs (credentials, IPv6 hosts, database path segment, and query options), and schemaless ADO/ODBC keyword strings (`Server=host,port;Database=...`). In the TypeScript adapter, percent-encoded credentials and values are decoded and boolean/timeout options such as `Encrypt`/`TrustServerCertificate` (`true`/`false`/`1`/`0`/`yes`) and `Connection Timeout`/`Connect Timeout` (seconds) are normalized. SQL Server `Data Source=sqlhost,1433;Initial Catalog=app` is detected as SQL Server rather than SQLite in every runtime and generated `.NET`, Go, and Rust client.
 * **Pagination**: Uses `ORDER BY ... OFFSET {skip} ROWS FETCH NEXT {take} ROWS ONLY`.
 * **Parameters**: Placeholders `@p_0`/`@p_1` (TypeScript), `@p1`/`@p2` (Go), or `?`.
 * **Types**: Supports `INT`, `BIGINT`, `NVARCHAR`, `VARCHAR`, `BIT`, `DATETIME2`, `VARBINARY`.
@@ -138,6 +140,7 @@ DATABASE_URL=googlesheets://spreadsheet_id?credentials=./service-account.json
 ### Features & Capabilities
 * **Serverless Storage**: Uses Google Spreadsheet tabs as structured database tables.
 * **Query Execution**: Evaluates structured queries, filters, and projections in memory over sheet rows.
+* **Primary keys and writes**: String/UUID primary keys (including parameterized or nullable SQL types) receive a UUID when omitted, omitted integer `@id` columns receive sequential numeric ids based on the existing maximum, and new sheet headers include generated ids plus all schema columns. `select` projection applies consistently to `findUnique`, `create`, `update`, `delete`, and `upsert`.
 * **Use Cases**: Lightweight CMS, rapid prototyping, admin data entry without running database servers.
 
 ---

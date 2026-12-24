@@ -215,6 +215,8 @@ const users = await db.$queryRawUnsafe(
 );
 ```
 
+`$queryRawUnsafe`, `$executeRaw`, and `$executeRawUnsafe` accept positional values using dialect-native placeholders: `$1`, `$2`, ... on PostgreSQL (a placeholder may be reused or referenced out of order) and `?` on SQLite and MySQL. Translation ignores placeholders inside string literals, quoted/bracketed identifiers, `--`/`/* */` comments, and PostgreSQL dollar-quoted blocks. Transaction handles from `$transaction` and `$begin()` expose the same raw methods.
+
 {% endunless %}
 {% endif %}
 

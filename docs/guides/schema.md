@@ -54,7 +54,7 @@ vector schemes, a path ending in `.sqlite`/`.sqlite3`/`.db`, or an ADO/keyword s
 such as `Host=...;Port=5432;...` for PostgreSQL, `Server=...;Port=3306;...` for MySQL,
 or `Data Source=...` for SQLite when it names `:memory:` or a `.sqlite`/`.sqlite3`/`.db`
 file; SQL Server `Data Source=<host>` remains SQL Server). With no connection string it
-is SQL Server, and `detectProvider()` and generated `.NET` clients follow the same
+is SQL Server, and `detectProvider()` plus generated `.NET`, Go, and Rust clients follow the same
 rules. A type the provider does not have stops generation with the field that used it,
 instead of producing SQL the database rejects later.
 

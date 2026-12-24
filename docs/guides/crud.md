@@ -192,7 +192,8 @@ print(user.id ?? "unknown")
 
 When `create()` omits the primary key, the adapters follow the schema field type:
 
-- String/UUID primary keys (`@id @default(uuid())`) still receive a generated UUID before insert.
+- String/UUID primary keys (`@id @default(uuid())`) still receive a generated UUID before insert, including parameterized or nullable declarations such as `NVARCHAR(64)`, `CHAR(36)`, `VARCHAR(36)?`, or Python `Optional[str]`.
+- On Google Sheets, string/UUID primary keys receive a UUID and omitted integer `@id` fields receive sequential numeric ids based on the existing maximum; new sheet headers include generated ids and all schema columns, including for empty `{}` creates, and `select` projections apply across `findUnique`, `create`, `update`, `delete`, and `upsert`.
 - Numeric auto-increment/identity primary keys (`@default(autoincrement())`, `SERIAL`/`BIGSERIAL`, `IDENTITY`, `AUTO_INCREMENT`) are left to the database. `create()` returns the inserted row with the generated key using `INSERT ... RETURNING *` on PostgreSQL/SQLite, `OUTPUT INSERTED.*` (with trigger-table fallback) on SQL Server, or generated-key lookup on MySQL, falling back deterministically to the newest matching row when a driver returns no insert metadata.
 - Calling `create()` with empty data inserts a row from column defaults (`DEFAULT VALUES`, or `() VALUES ()` on MySQL).
 - Nested `create` relation writes bind child foreign keys to the newly generated parent key.
@@ -283,6 +284,8 @@ print("Created \(created) users")
 
 `skipDuplicates` defaults to `false`.
 {% endcase %}
+
+In the TypeScript and Python adapters, `skipDuplicates` / `skip_duplicates` ignores only dialect-specific unique or primary-key duplicate errors; other failures such as `NOT NULL` or connection errors are still raised.
 
 ---
 
@@ -694,6 +697,12 @@ _ = try db.user.delete(filter: byId.build())
 
 `deleteMany(filter:)` returns how many rows went away.
 {% endcase %}
+
+{% if code == "typescript" %}
+In the TypeScript SQL table client, `update()`, `upsert()`, and `delete()` accept `include` and `select` projections; `upsert()` forwards them to whichever branch runs. An `update()` that matches no row returns `null` without running nested relation writes or eager includes, and `delete({ where: {} })` throws instead of deleting every row.
+{% elsif code == "python" %}
+In the Python SQL table client, `update()`, `upsert()`, and `delete()` accept `include` and `select` projections; `upsert()` forwards them to whichever branch runs. An `update()` that matches no row returns `None` without running nested relation writes or eager includes, and `delete(where={})` raises `ValueError` instead of deleting every row.
+{% endif %}
 
 ---
 
