@@ -107,7 +107,7 @@ When running **AN5: Install MCP Server** or inspecting via **AN5: Show MCP Serve
       "type": "stdio",
       "command": "/usr/bin/node",
       "args": [
-        "~/.vscode/extensions/an5orm.an5-orm-vscode-1.3.10/dist/mcp/server.js"
+        "~/.vscode/extensions/an5orm.an5-orm-vscode-1.3.12/dist/mcp/server.js"
       ],
       "cwd": "${workspaceFolder}"
     }
@@ -274,6 +274,12 @@ Beyond the MCP server, the `an5-orm-vscode` extension provides dedicated develop
 - **Connections (`an5.connections`)**: Securely manage database profiles. Test live connections, set active profile for tasks and debug terminals, or remove stale credentials.
 - **Schema Explorer (`an5.schema`)**: Inspect parsed `.an5` models, primary keys, fields, and relations directly in the sidebar tree.
 - **Project Actions (`an5.actions`)**: Fast one-click shortcuts for `an5 generate`, `an5 push` (`--dry-run` preview and confirmed push), `an5 pull`, `an5 migrate` (`status`, `diff`, `generate`, `apply --preview`/confirmed `apply`, `rollback --preview`/confirmed `rollback`), `an5 seed`, `an5 cleanup` (preview and execute), cross-provider snapshot/restore (`db:snapshot list`/`create` and `db:restore --preview`/confirmed `--yes` restore for SQLite `.bak` and non-SQLite `.json`/`.json.gz` dumps), and MCP installation.
+
+### Workspace Tooling Webview
+
+The connection manager webview is organized into five top-level tabs: **Connections** (with a profile count badge), **Explorer** (data and vector explorer), **Actions** (grouped **Schema & Sync**, **Migrations**, and **Snapshots & Cleanup** cards), **Settings** (project schema and client output paths), and **MCP & Agent** (descriptive cards for MCP configuration, agent skills, IDE rules, and registered MCP servers). Tabs expose ARIA `tablist`/`tab`/`tabpanel` state, support `ArrowLeft`, `ArrowRight`, `Home`, and `End` keyboard navigation, and scroll horizontally on narrow viewports.
+
+The connection editor uses segmented ARIA sub-tabs for **Visual Builder** and **Raw Connection String**. Focused configure mode (for example, opening a connection configuration) hides the workspace tabs and unrelated panels so only the connection form is shown.
 
 ### Agent Skills Synchronization
 
