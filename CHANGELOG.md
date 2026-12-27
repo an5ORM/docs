@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
+
 ### Fixed
 - Documented `.NET` adapter `AdapterTableClient` `Delete`/`Upsert` `Include`/`Select` projections, missing/empty `Delete()` filter rejection (`ArgumentException`), duplicate-only `CreateMany(..., SkipDuplicates = true)` handling via `IsDuplicateKeyError()`, and PK type modifier normalization (`IsStringIdType()`) in `feature-status.md`.
 - Documented TypeScript and Python `delete()`/`upsert()` `include`/`select` projection forwarding, empty-delete `where` rejection, unmatched `update()` null handling, parameterized/nullable string primary-key UUID generation (`NVARCHAR(64)`, `CHAR(36)`, `VARCHAR(36)?`, Python `Optional[str]`), strict duplicate-only `skipDuplicates`/`skip_duplicates` handling, and Google Sheets `SheetsTableClient` generated-id header/all-schema-column merging, sequential numeric ids, and write `select` projection parity across `crud.md`, `api-reference.md`, `providers.md`, and `feature-status.md`.
