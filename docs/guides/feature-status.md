@@ -142,7 +142,7 @@ See the [Examples]({{ '/guides/examples/' | relative_url }}) guide for how to ru
 | -------------------- | ------------------------------------ | ------------------------------------------------ |
 | `schema`             | `list`, `describe`, `relations`      | Implemented                                      |
 | `query`              | `generate`, `explain`, `validate`    | Implemented                                      |
-| `database`           | `execute`, `describe`, `health`      | Implemented                                      |
+| `database`           | `execute`, `describe`, `health`, `vector_search`, `list_collections` | Implemented                                      |
 | `retrieve`           | `schema`, `queries`                  | Implemented; depends on indexed vector store     |
 | `task`               | `create`, `list`, `update`, `delete` | Implemented; depends on `an5Tasks` build/runtime |
 | `generateClientCode` | -                                    | Implemented                                      |

@@ -16,7 +16,7 @@ In VS Code, the same capabilities are reachable without writing any integration 
 |------|---------|-------------|
 | `schema` | list, describe, relations | Explore data models |
 | `query` | generate, explain, validate | Work with SQL queries |
-| `database` | execute, describe, health | Database operations |
+| `database` | execute, describe, health, vector_search, list_collections | Database & vector operations |
 | `generateClientCode` | - | Generate client code |
 | `generateCode` | - | Request-specific application code through a model callback, or schema/API context for the calling model |
 | `analyzeSchema` | - | Analyze schema issues |
@@ -142,6 +142,8 @@ returns an `indexes` array next to `columns`.
 | `execute` | Run read-only `SELECT` or `WITH ... SELECT` CTE | `sql` |
 | `describe` | Get table structure | `tableName` |
 | `health` | Check SQL database, Google Sheets, or external vector store connectivity (`$vectorHealth()`) | - |
+| `vector_search` | Run dense similarity, NBase BM25 `text`, or hybrid vector search (with optional `alpha`, `rrfK`, `rerank`, `includeText`, `collection`, `namespace`, `vectorField`, `distanceMetric`, `take` 1–50) | `tableName`, `vector` or `text`, `connectionString` |
+| `list_collections` | Discover collections on configured external vector stores | `connectionString` |
 
 ### Examples
 
@@ -184,6 +186,33 @@ await agent.executeTool('database', {
   connectionString: process.env.DATABASE_URL
 });
 // Returns: { connected: true, serverVersion: '...', latencyMs: 12 }
+```
+
+**List vector collections:**
+```typescript
+await agent.executeTool('database', {
+  action: 'list_collections',
+  connectionString: process.env.DATABASE_URL
+});
+// Returns: { success: true, provider: 'nbase', collections: ['docs', 'kb_v2'], collectionCount: 2 }
+```
+
+**Hybrid vector + BM25 search:**
+```typescript
+await agent.executeTool('database', {
+  action: 'vector_search',
+  tableName: 'docs',
+  collection: 'kb_v2',
+  vector: [0.12, 0.85, 0.44],
+  text: 'oauth refresh token',
+  alpha: 0.65,
+  rrfK: 60,
+  rerank: true,
+  includeText: true,
+  take: 5,
+  connectionString: process.env.DATABASE_URL
+});
+// Returns: { success: true, provider: 'nbase', rows: [...], rowCount: 5 }
 ```
 
 ---
