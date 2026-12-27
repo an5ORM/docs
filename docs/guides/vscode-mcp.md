@@ -23,7 +23,7 @@ flowchart TD
   end
 
   subgraph Server["2. AN5 ORM MCP Server (dist/mcp/server.js)"]
-    RO["14 Read-Only Inspection Tools<br/>(readOnlyHint: true)"]
+    RO["16 Read-Only Inspection Tools<br/>(readOnlyHint: true)"]
     Mut["7 Mutating Operations<br/>(confirm: true required)"]
     Safety["Safety Guards: Path Traversal & SQL Read Guard"]
   end
@@ -132,7 +132,7 @@ When `@an5/orm` is not resolved in the workspace, the built-in fallback `.an5` p
 
 ---
 
-## 3. Tool Reference (21 Tools)
+## 3. Tool Reference (23 Tools)
 
 Tools are organized into two distinct safety tiers:
 
@@ -157,6 +157,8 @@ Tools are organized into two distinct safety tiers:
         <li class="arch-item"><code>an5_describe_table</code> <span class="arch-item-desc">Columns &amp; constraints</span></li>
         <li class="arch-item"><code>an5_database_health</code> <span class="arch-item-desc">Latency &amp; connection check</span></li>
         <li class="arch-item"><code>an5_query_database</code> <span class="arch-item-desc">Read-only SELECT / CTE</span></li>
+        <li class="arch-item"><code>an5_vector_search</code> <span class="arch-item-desc">Dense, BM25 &amp; hybrid search</span></li>
+        <li class="arch-item"><code>an5_list_vector_collections</code> <span class="arch-item-desc">List external vector collections</span></li>
         <li class="arch-item"><code>an5_verify_query</code> <span class="arch-item-desc">Check SQL: columns, latency, samples</span></li>
         <li class="arch-item"><code>an5_preview_push</code> <span class="arch-item-desc">Dry-run the DDL db:push would run</span></li>
         <li class="arch-item"><code>an5_preview_cleanup</code> <span class="arch-item-desc">Dry-run orphan cleanup plan</span></li>
@@ -203,6 +205,8 @@ Tools are organized into two distinct safety tiers:
 | `an5_describe_table` | `table: string` | Checks the schema model first; if absent, inspects physical database metadata directly. |
 | `an5_database_health` | *(none)* | Performs a round-trip connection probe, reporting connection state and latency in milliseconds. |
 | `an5_query_database` | `sql: string` | Executes read-only queries. Permits single-statement `SELECT` and read-only CTEs (`WITH ... SELECT`, including `WITH RECURSIVE`). Rejects multi-statements and mutation keywords (`INTO`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `REPLACE`, `GRANT`, `REVOKE`, `EXEC`/`EXECUTE`, `CALL`, `PRAGMA`, `ATTACH`, `DETACH`, `VACUUM`, `REINDEX`, `COPY`, `RETURNING`, `OUTFILE`, `DUMPFILE`, `LOCK`), including data-modifying CTEs. |
+| `an5_vector_search` | `table: string`, `vector?: number[]`, `text?: string`, `take?: number`, `collection?: string`, `namespace?: string`, `vectorField?: string`, `distanceMetric?: string`, `alpha?: number`, `rrfK?: number`, `rerank?: boolean`, `includeText?: boolean` | Executes read-only dense vector similarity, NBase BM25 text, or dense+BM25 hybrid search on a table, model, or external vector collection. Requires a non-empty finite `vector` and/or `text` query, caps `take` at 1-50 (default 10), and validates numeric ranges and identifiers. |
+| `an5_list_vector_collections` | *(none)* | Lists external vector collections from NBase (`listCollections()`) or the configured Qdrant/Chroma/Pinecone/Weaviate/Milvus vector store along with `provider` and `vectorOnly` status. |
 | `an5_verify_query` | `sql: string` | Validates a read-only `SELECT` or `WITH ... SELECT` CTE against the live database, returning `valid`, `columns`, `latencyMs`, `rowCount` and up to 5 `sampleRows`; on failure it returns the driver error plus a hint to inspect the schema or run `db:push`. |
 | `an5_preview_push` | *(none)* | Dry-runs `db:push` (`--dry-run`) and returns the DDL that would be applied, without touching the database. |
 | `an5_preview_cleanup` | *(none)* | Dry-runs `db:cleanup --preview` and lists orphan views, blocking foreign keys, and tables not in the `.an5` schema without dropping anything. |
