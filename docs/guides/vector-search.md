@@ -329,12 +329,13 @@ The vector database provider suite is natively supported across all AN5 language
   ```swift
   import An5Adapters
 
-  // Swift parses the connection string and reports the backend an adapter
-  // should reach; the HTTP calls belong to the runtime that owns them.
+  // Swift parses the connection string and routes search/indexing via HttpVectorStoreClient
   let store = try HttpVectorStoreClient.fromConnectionString("qdrant://localhost:6333?collection=docs")
   store.provider // .qdrant
   store.endpoint // "http://localhost:6333"
   ```
+
+Generated typed ORM clients (`An5Client`, `An5DbContext`, `An5Db`) in TypeScript, Python, Rust, Java, Kotlin, and Swift also expose `indexVectors`/`index_vectors`, `collection`/`namespace`-scoped `vectorSearch`/`vector_search`, and external store attachment + `vectorHealth()`/`$vectorHealth()`/`vector_health()` helpers matching these underlying adapter runtimes.
 
 
 ## Distance Metrics

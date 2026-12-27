@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented generated ORM client external `VectorStore` parity (`collection`/`namespace`-scoped `vectorSearch`/`vector_search`, `indexVectors`/`index_vectors`, and `vectorHealth`/`$vectorHealth`/store attachment helpers) across TypeScript, Python, Rust, Java, Kotlin, and Swift in `feature-status.md` and `vector-search.md`.
 - Documented direct GitHub channel synchronization (`sync:nbase` / `check:nbase` against `N2FlowJS/nbase`) and upstream collection/CRUD parity (`collectionExists`, `ensureCollection`, `add`, `cacheSize` validation, default-collection delete guard) for `NBaseVectorClient` in `feature-status.md`.
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
