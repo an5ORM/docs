@@ -7,6 +7,7 @@
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
 ### Fixed
+- Documented NBase `?collection=`/`?namespace=` multi-collection routing & validation parity across all 8 `@an5/adapters` runtimes (`TypeScript`, `Python`, `.NET`, `Go`, `Rust`, `Java`, `Kotlin`, `Swift`) in `feature-status.md`.
 - Documented `delete()` and `upsert()` `include`/`select` projection overloads across generated Java (`An5Query`), Kotlin (`QueryBuilder`), and Swift (`Query`) `ModelClient` classes in `feature-status.md`.
 - Documented Java, Kotlin, and Swift `TableClient` CRUD safety & projection parity (`delete`/`upsert` `include`/`select` forwarding, empty-`delete` filter rejection, duplicate-only `skipDuplicates`, and modifier-normalized `isStringIdType()`), completing CRUD parity across all 8 runtimes, and hardened `an5OrmVScode` self-updater checks (`test/updater.test.js`) in `feature-status.md`.
 - Documented Rust `TableClient` `delete()` (`DeleteArgs`, empty-`where` rejection, `include`/`select`), `create_with_projections()`, `upsert_with_projections()`, duplicate-only `create_many_skip_duplicates()` (`is_duplicate_key_error()`), and `is_string_declared_type()` modifier normalization in `feature-status.md`.
