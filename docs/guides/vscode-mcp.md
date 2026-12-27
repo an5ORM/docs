@@ -281,6 +281,10 @@ The connection manager webview is organized into five top-level tabs: **Connecti
 
 The connection editor uses segmented ARIA sub-tabs for **Visual Builder** and **Raw Connection String**. Focused configure mode (for example, opening a connection configuration) hides the workspace tabs and unrelated panels so only the connection form is shown.
 
+### Extension Updates
+
+The extension checks the latest `an5ORM/an5OrmVScode` GitHub Release silently shortly after activation. Run **AN5: Check Extension Update (GitHub Releases)** (`an5.checkUpdate`) from the Command Palette or the status bar menu to check on demand. When a newer version is available, the prompt offers **Install Update** and **Open Release**. Installing downloads the `.vsix` from allowlisted GitHub hosts, verifies its SHA-256 against the release's `SHA256SUMS.txt` when that asset is present, installs the update into VS Code, and offers to reload the window. Each GitHub Release publishes `SHA256SUMS.txt` alongside the packaged `.vsix`.
+
 ### Agent Skills Synchronization
 
 Running **AN5: Sync Agent Skills** (`an5.agentSkills.sync`) automatically provisions repository agent context:
