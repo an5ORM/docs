@@ -7,6 +7,7 @@
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
 ### Fixed
+- Documented Rust adapter `An5Adapter` external `VectorStore` routing (`connect_vector`, `from_vector_store`, `set_vector_store`, `vector_health`, `TableClient::vector_search` / `vector_search_with_scope`, `index_vectors`, vector-only pool guards) and `HttpVectorClient` `?idField=`/`?modelField=` support in `feature-status.md`.
 - Documented `.NET` adapter `An5Adapter` external `VectorStore` routing (`CreateVector`, `SetVectorStore`, `VectorHealthAsync`/`VectorHealth`, `AdapterTableClient<T>.VectorSearch`, `IndexVectors`, vector-only guards) and NBase per-call collection overrides in `feature-status.md`.
 - Documented Go adapter `TableClient.VectorSearch()` external `VectorStore` routing (`Collection`/`Namespace`, vector-only results, sidecar SQL hydration, and `*vector.VectorProviderError` fallback), `TableClient.IndexVectors()`, and vector-only nil-DB guards in `feature-status.md`.
 - Documented generated Rust client `delete()` safety (`DeleteArgs`, `Option<Model>` return, `include`/`select`, empty-`where_` rejection) plus `create_with_projections()`, `upsert_with_projections()`, and `create_many_skip_duplicates()` in `crud.md` and `feature-status.md`.
