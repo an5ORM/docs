@@ -242,12 +242,17 @@ count, err := db.User.CreateMany(ctx, []*an5client.User{
 
 {% when 'rust' %}
 ```rust
-for input in &[
+let created = db.user().create_many(&[
     UserCreateInput { email: "alice@example.com".into(), name: Some("Alice".into()), created_at: None },
     UserCreateInput { email: "bob@example.com".into(), name: Some("Bob".into()), created_at: None },
-] {
-    db.user().create(input).await?;
-}
+]).await?;
+println!("Created {created} users");
+
+// Skip duplicate unique/primary-key conflicts only:
+let inserted = db.user().create_many_skip_duplicates(&[
+    UserCreateInput { email: "alice@example.com".into(), name: Some("Dup".into()), created_at: None },
+    UserCreateInput { email: "carol@example.com".into(), name: Some("Carol".into()), created_at: None },
+]).await?;
 ```
 
 {% when 'java' %}
@@ -658,7 +663,7 @@ removed, err := db.User.DeleteMany(ctx, &an5client.UserDeleteManyArgs{
 
 {% when 'rust' %}
 ```rust
-db.user().delete(&UserFindUniqueArgs {
+let deleted = db.user().delete(&UserFindUniqueArgs {
     where_: Some(UserWhereInput {
         id: Some(StringFilter { equals: user.id.clone(), ..Default::default() }),
         ..Default::default()
@@ -666,6 +671,8 @@ db.user().delete(&UserFindUniqueArgs {
     ..Default::default()
 }).await?;
 ```
+
+`delete()` returns `Option<User>` (`None` when nothing matched) and rejects an empty or missing `where_` filter so single-row deletes cannot wipe the table. Pass `delete_many()` when removing multiple matching rows.
 
 {% when 'java' %}
 ```java
@@ -704,6 +711,8 @@ In the TypeScript SQL table client, `update()`, `upsert()`, and `delete()` accep
 In the Python SQL table client, `update()`, `upsert()`, and `delete()` accept `include` and `select` projections; `upsert()` forwards them to whichever branch runs. An `update()` that matches no row returns `None` without running nested relation writes or eager includes, and `delete(where={})` raises `ValueError` instead of deleting every row.
 {% elsif code == "golang" %}
 In the Go adapter `TableClient`, `DeleteArgs` and `UpsertArgs` accept `Include` and `Select` projections; `Upsert()` forwards them to whichever update or create branch runs. `Delete()` rejects a missing or empty `where` filter instead of deleting every row.
+{% elsif code == "rust" %}
+In the generated Rust client, `delete()` delegates to `TableClient::delete(&DeleteArgs)` (returning `Option<Model>`, applying `select`/`include` projections, and rejecting missing or empty `where_` filters), while `create_with_projections()`, `upsert_with_projections()`, and `create_many_skip_duplicates()` expose projection forwarding and duplicate-only skipping on typed table handles.
 {% endif %}
 
 ---
