@@ -7,6 +7,7 @@
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
 ### Fixed
+- Documented `@an5/agent` `database(action: 'health')` support for external vector stores (`$vectorHealth()`) and Google Sheets alongside SQL databases in `agent-tools.md`.
 - Documented VS Code Workspace Tooling vector collection discovery, Explorer `take`/`topK` forwarding, and MCP `an5_database_health` `$vectorHealth()` reporting in `feature-status.md`.
 - Documented NBase `?collection=`/`?namespace=` multi-collection routing & validation parity across all 8 `@an5/adapters` runtimes (`TypeScript`, `Python`, `.NET`, `Go`, `Rust`, `Java`, `Kotlin`, `Swift`) in `feature-status.md`.
 - Documented `delete()` and `upsert()` `include`/`select` projection overloads across generated Java (`An5Query`), Kotlin (`QueryBuilder`), and Swift (`Query`) `ModelClient` classes in `feature-status.md`.

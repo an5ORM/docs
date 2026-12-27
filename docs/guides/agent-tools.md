@@ -141,7 +141,7 @@ returns an `indexes` array next to `columns`.
 |--------|-------------|-----------------|
 | `execute` | Run read-only `SELECT` or `WITH ... SELECT` CTE | `sql` |
 | `describe` | Get table structure | `tableName` |
-| `health` | Check connection | - |
+| `health` | Check SQL database, Google Sheets, or external vector store connectivity (`$vectorHealth()`) | - |
 
 ### Examples
 
