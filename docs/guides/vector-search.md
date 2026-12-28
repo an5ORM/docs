@@ -335,7 +335,7 @@ The vector database provider suite is natively supported across all AN5 language
   store.endpoint // "http://localhost:6333"
   ```
 
-Generated typed ORM clients (`An5Client`, `An5DbContext`, `An5Db`) in TypeScript, Python, Rust, Java, Kotlin, and Swift also expose `indexVectors`/`index_vectors`, `collection`/`namespace`-scoped `vectorSearch`/`vector_search`, and external store attachment + `vectorHealth()`/`$vectorHealth()`/`vector_health()` helpers matching these underlying adapter runtimes.
+Generated typed ORM clients (`An5Client`, `An5DbContext`, `An5Db`) in TypeScript, Python, Rust, Java, Kotlin, and Swift also expose `indexVectors`/`index_vectors`, `collection`/`namespace`-scoped `vectorSearch`/`vector_search`, and external store attachment + `vectorHealth()`/`$vectorHealth()`/`vector_health()` helpers matching these underlying adapter runtimes. On TypeScript adapters and clients, `listCollections()` (on every `VectorStoreProvider`: NBase, Qdrant, Chroma, Pinecone, Weaviate, and Milvus) and `db.$listVectorCollections()` discover active remote collections or namespaces and fall back to the configured default name when empty.
 
 
 ## Distance Metrics

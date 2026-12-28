@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented unified `VectorStoreProvider.listCollections()` and `An5Adapter.$listVectorCollections()` collection discovery across NBase, Qdrant, Chroma, Pinecone, Weaviate, and Milvus in `vector-search.md`, `agent-tools.md`, and `vscode-mcp.md`.
 - Documented `@an5/agent` `database(action: 'vector_search' | 'list_collections')` dense similarity, NBase BM25/hybrid search, and collection discovery across `agent-tools.md` and `feature-status.md`.
 - Documented VS Code Workspace Tooling Data Explorer BM25/hybrid vector search and read-only MCP tools (`an5_vector_search`, `an5_list_vector_collections`; 23 tools total) across `feature-status.md`, `vscode-mcp.md`, and `examples.md`.
 - Documented cross-language NBase collection management (`listCollections`, `getCollection`, `createCollection`, `deleteCollection`, `collectionExists`, `ensureCollection`) and BM25/hybrid search (`searchText`, `searchHybrid`) parity across all 8 runtime adapters in `feature-status.md`.
