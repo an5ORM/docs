@@ -8,6 +8,20 @@ description: Current implementation status and maturity of the an5 ORM ecosystem
 
 This page summarizes what is currently implemented, published, and still maturing in the an5 ORM ecosystem.
 
+## Maturity Tiers
+
+To make production readiness clear instead of implying equal maturity across every language and provider:
+
+| Tier | Scope | Expectations |
+| --- | --- | --- |
+| **Tier 1 (Primary)** | **PostgreSQL** (with `pgvector`) + **TypeScript** & **Python** | Primary development focus; versioned schema IR (`an5-ir.json`, `schemaVersion: "1.0.0"`) with runtime contract-version checks in both `@an5/adapters` and `an5-adapters` |
+| **Secondary (Core SQL)** | **SQL Server**, **MySQL**, **SQLite** | Actively tested SQL dialects across core migration, pull/push, and CRUD paths |
+| **Experimental / Community** | **Go**, **.NET (C#)**, **Rust**, **Java**, **Kotlin**, **Swift**; **Google Sheets**; **NBase**, **Qdrant**, **Chroma**, **Pinecone**, **Weaviate**, **Milvus** | Available and wire/unit-tested; treat as best-effort for production workloads and check each language's live DB coverage below |
+
+> **About `an5-orm` on PyPI (~5 KB):** `an5-orm` is intentionally a thin shim package re-exporting `an5-adapters`. Schema parsing, IR generation (`an5-ir.json`), and migrations live in the Node `@an5/orm` CLI.
+>
+> **About NBase:** Suitable for rebuildable search/RAG indexes backed by a primary SQL database; keep your source of truth in PostgreSQL or another relational store.
+
 ## Published Packages
 
 | Package | Registry | Latest | Status | Notes |
