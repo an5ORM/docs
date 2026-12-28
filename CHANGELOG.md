@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented exact per-runtime NBase collection lifecycle/BM25/hybrid method names, configured-fallback collection/namespace discovery (`$listVectorCollections()`, `list_vector_collections()`, `An5Adapter.ListVectorCollections(ctx)`, `ListVectorCollectionsAsync()`/`ListVectorCollections()`, `listVectorCollections()`), and generated Go/.NET external `VectorStore`/`IndexVectors`/NBase hybrid parity in `feature-status.md` and `vector-search.md`.
 - Documented unified cross-language vector collection/namespace discovery (`$listVectorCollections`, `list_vector_collections`, `ListVectorCollections`, `listVectorCollections`) across NBase, Qdrant, Chroma, Pinecone, Weaviate, and Milvus in `vector-search.md`.
 - Documented unified `VectorStoreProvider.listCollections()` and `An5Adapter.$listVectorCollections()` collection discovery across NBase, Qdrant, Chroma, Pinecone, Weaviate, and Milvus in `vector-search.md`, `agent-tools.md`, and `vscode-mcp.md`.
 - Documented `@an5/agent` `database(action: 'vector_search' | 'list_collections')` dense similarity, NBase BM25/hybrid search, and collection discovery across `agent-tools.md` and `feature-status.md`.
@@ -13,6 +14,7 @@
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
 ### Fixed
+- Qualified VS Code extension self-updater SHA-256 verification as conditional on the release `SHA256SUMS.txt` asset, and documented `.vsix` ZIP magic-byte validation and per-hop allowlist checks across manual redirects in `feature-status.md` and `vscode-mcp.md`; refined Workspace Tooling vector Explorer listing to live `$listVectorCollections()` discovery across all six external providers.
 - Documented Swift adapter `An5Adapter` external `VectorStore` routing (`init(vectorConnectionString:)`, `setVectorStore`, `vectorHealth`, `TableClient.vectorSearch`, `indexVectors`, vector-only driver guards, and `?idField=`/`?modelField=` / per-call collection overrides on `HttpVectorStoreClient`) in `feature-status.md`, completing external vector store adapter parity across all 8 runtimes.
 - Documented Java and Kotlin adapter `An5Adapter`/`An5` external `VectorStoreProvider` routing (`createVector`, `setVectorStore`, `vectorHealth`, structured `search()`, `An5TableClient`/`TableClient` `indexVectors` & rank-preserving `vectorSearch` with collection/namespace overrides and IO fallback, plus vector-only SQL guards) in `feature-status.md`.
 - Documented Rust adapter `An5Adapter` external `VectorStore` routing (`connect_vector`, `from_vector_store`, `set_vector_store`, `vector_health`, `TableClient::vector_search` / `vector_search_with_scope`, `index_vectors`, vector-only pool guards) and `HttpVectorClient` `?idField=`/`?modelField=` support in `feature-status.md`.

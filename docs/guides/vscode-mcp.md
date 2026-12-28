@@ -287,7 +287,7 @@ The connection editor uses segmented ARIA sub-tabs for **Visual Builder** and **
 
 ### Extension Updates
 
-The extension checks the latest `an5ORM/an5OrmVScode` GitHub Release silently shortly after activation. Run **AN5: Check Extension Update (GitHub Releases)** (`an5.checkUpdate`) from the Command Palette or the status bar menu to check on demand. When a newer version is available, the prompt offers **Install Update** and **Open Release**. Installing downloads the `.vsix` from allowlisted GitHub hosts, verifies its SHA-256 against the release's `SHA256SUMS.txt` when that asset is present, installs the update into VS Code, and offers to reload the window. Each GitHub Release publishes `SHA256SUMS.txt` alongside the packaged `.vsix`.
+The extension checks the latest `an5ORM/an5OrmVScode` GitHub Release silently shortly after activation. Run **AN5: Check Extension Update (GitHub Releases)** (`an5.checkUpdate`) from the Command Palette or the status bar menu to check on demand. When a newer version is available, the prompt offers **Install Update** and **Open Release**. Installing downloads the `.vsix` over HTTPS from allowlisted GitHub hosts (`github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) with no URL userinfo, follows up to five manual redirects while re-validating every hop against that allowlist, checks the downloaded file's ZIP magic bytes (`PK`), and verifies its SHA-256 against the release's `SHA256SUMS.txt` when that asset is present (a missing entry or mismatch aborts installation), installs the update into VS Code, and offers to reload the window. Each GitHub Release publishes `SHA256SUMS.txt` alongside the packaged `.vsix`.
 
 ### Agent Skills Synchronization
 
