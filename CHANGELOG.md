@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented Python `query_raw` / `execute_raw` portable `$N` and `?` positional parameter translation alongside TypeScript `$queryRawUnsafe`/`$executeRaw` in `feature-status.md`.
 - Documented automatic PostgreSQL `pgvector` extension provisioning (`CREATE EXTENSION IF NOT EXISTS "vector"` when missing from `pg_extension`) across `db:push` and `db:migrate diff`/`generate` in `feature-status.md`.
 - Documented Python adapter lazy thread-safe `psycopg2.pool.ThreadedConnectionPool` PostgreSQL pooling (`pool_min`, `pool_max`, `connection_timeout`), thread-local `transaction()` isolation, broken-socket eviction, and `close()` pool teardown in `feature-status.md`.
 - Added **Maturity Tiers** (`Tier 1`: PostgreSQL + TypeScript/Python, `Secondary`: SQL Server/MySQL/SQLite, `Experimental / Community`: other languages, Google Sheets, and external vector stores), clarified `an5-orm` (PyPI thin shim) vs `an5-adapters`, and noted NBase's rebuildable search-index scope in `feature-status.md`.
