@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented standalone Go and .NET `HttpVectorStoreClient` 6-provider parity (`NBase`, `Qdrant`, `Chroma`, `Pinecone`, `Weaviate`, `Milvus`) across `feature-status.md` and `vector-search.md`.
 - Documented `listVectorCollections` discovery parity across all 8 generated ORM clients (`$listVectorCollections()`, `list_vector_collections()`, `ListVectorCollectionsAsync()`/`ListVectorCollections()`, `ListVectorCollections(ctx)`, and `listVectorCollections()`, including standalone Go/NBase and .NET `IVectorCollectionLister` support) in `feature-status.md` and `vector-search.md`.
 - Documented exact per-runtime NBase collection lifecycle/BM25/hybrid method names, configured-fallback collection/namespace discovery (`$listVectorCollections()`, `list_vector_collections()`, `An5Adapter.ListVectorCollections(ctx)`, `ListVectorCollectionsAsync()`/`ListVectorCollections()`, `listVectorCollections()`), and generated Go/.NET external `VectorStore`/`IndexVectors`/NBase hybrid parity in `feature-status.md` and `vector-search.md`.
 - Documented unified cross-language vector collection/namespace discovery (`$listVectorCollections`, `list_vector_collections`, `ListVectorCollections`, `listVectorCollections`) across NBase, Qdrant, Chroma, Pinecone, Weaviate, and Milvus in `vector-search.md`.
