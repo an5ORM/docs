@@ -362,6 +362,8 @@ do {
 3. **Consistent ordering** - Always update tables and records in a deterministic order across all endpoints to prevent database deadlocks.
 4. **Choose the appropriate isolation level** - Tailor the transaction isolation according to concurrency and consistency requirements.
 
+> **Runtime safety note:** Transaction helpers for PostgreSQL, MySQL, and Python always release checked-out connections back to the pool and preserve the original error if a rollback attempt also fails.
+
 {% endif %}
 
 ## Next Steps
