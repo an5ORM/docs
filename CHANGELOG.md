@@ -26,6 +26,7 @@
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
 ### Fixed
+- Documented PostgreSQL `pg_toast%`/`pg_temp_%` view exclusion and live PostgreSQL schema-qualified view create/replace/rollback migration coverage in `feature-status.md`.
 - Documented dialect default schema resolution across `.an5` schema/metadata `database(describe)` lookups and `?key=` redaction in `agent-tools.md`.
 - Documented Tier 1 TypeScript and Python `update()` post-mutation re-fetch parity when `where` columns or primary keys change in `feature-status.md`.
 - Documented Google Sheets MCP `an5_database_health` live `listSheets()` verification (`sheetCount`) and spaced/punctuated tab name support in `an5_vector_search` across `vscode-mcp.md` and `feature-status.md`.
