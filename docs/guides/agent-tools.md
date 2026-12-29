@@ -140,7 +140,7 @@ returns an `indexes` array next to `columns`.
 | Action | Description | Required Params |
 |--------|-------------|-----------------|
 | `execute` | Run read-only `SELECT` or `WITH ... SELECT` CTE | `sql` |
-| `describe` | Get table structure | `tableName` |
+| `describe` | Get table structure (schema-first, with live PostgreSQL `UDT_NAME`, SQL Server, MySQL, SQLite, and Google Sheets header introspection) | `tableName` |
 | `health` | Check SQL database, Google Sheets, or external vector store connectivity (`$vectorHealth()`) | - |
 | `vector_search` | Run dense similarity, NBase BM25 `text`, or hybrid vector search (with optional `alpha`, `rrfK`, `rerank`, `includeText`, `collection`, `namespace`, `vectorField`, `distanceMetric`, `take` 1–50) | `tableName`, `vector` or `text`, `connectionString` |
 | `list_collections` | Discover collections or namespaces across configured external vector stores (NBase, Qdrant, Chroma, Pinecone, Weaviate, and Milvus) | `connectionString` |
