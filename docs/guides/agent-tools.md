@@ -130,8 +130,10 @@ Database operations.
 
 `describe` looks in the `.an5` schema first (and in the generated client metadata when no
 `schemaPath` is set), reporting `source: 'schema'`; only an unknown table falls through to
-live introspection. Live introspection covers SQLite, MSSQL, PostgreSQL and MySQL and
-returns an `indexes` array next to `columns`.
+live introspection over a single adapter connection. Live introspection covers PostgreSQL,
+SQLite, MySQL, SQL Server, and Google Sheets, returning an `indexes` array next to
+`columns` along with dialect-appropriate default schema names (`public`, `main`,
+`googlesheets`, `mysql`, or `dbo`).
 
 `execute` runs a single read-only `SELECT` or `WITH ... SELECT` CTE (including `WITH RECURSIVE`), with optional named `params`. Multi-statement input, executable comments, and mutation keywords (`INTO`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `REPLACE`, `GRANT`, `REVOKE`, `EXEC`/`EXECUTE`, `CALL`, `PRAGMA`, `ATTACH`, `DETACH`, `VACUUM`, `REINDEX`, `COPY`, `RETURNING`, `OUTFILE`, `DUMPFILE`, `LOCK`) are rejected, including data-modifying CTEs.
 

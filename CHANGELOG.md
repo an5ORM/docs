@@ -26,6 +26,7 @@
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
 ### Fixed
+- Documented single-connection `database(describe)` dialect schema resolution (`public`/`main`/`googlesheets`), live Google Sheets `listSheets()` `health` probes, and spaced Google Sheets tab `vector_search` in `agent-tools.md`.
 - Documented Tier 1 PostgreSQL quoted camelCase aggregate/`groupBy` alias preservation across TypeScript and Python adapters in `feature-status.md`.
 - Documented VS Code Workspace Tooling Visual Builder NBase `collection`/`namespace`/`apiKey` URI serialization and round-trip parsing in `feature-status.md`.
 - Documented VS Code Workspace Tooling Google Sheets connection probing and Explorer tab/row listing via `listSheets()` and `readRange` in `feature-status.md`.
