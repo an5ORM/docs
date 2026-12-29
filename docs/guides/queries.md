@@ -124,6 +124,17 @@ const users = await db.user.findMany({
 
 When `skip` is used, dialect-aware pagination is automatically generated (`LIMIT/OFFSET` for PostgreSQL/MySQL/SQLite, `OFFSET/FETCH` for MSSQL).
 
+### Cursor-based
+
+```typescript
+const nextPage = await db.user.findMany({
+  orderBy: { id: 'asc' },
+  cursor: { id: lastSeenId },
+  skip: 1,   // Skip the cursor record itself
+  take: 10,  // Or pass a negative value (e.g. -10) to page backward while keeping orderBy order
+});
+```
+
 ## Aggregations
 
 ### Basic Aggregations
@@ -350,6 +361,7 @@ A few Python-specific details are worth knowing:
   resolved through generated metadata. Unknown field or operator keys raise `ValueError`.
 - **Field exclusion with `omit` and generated `*Omit` dataclasses.** Pass `omit={"password_hash": True}` or `UserOmit(password_hash=True)` on `find_many`/`find_first`/`find_unique`/`create`/`update`/`upsert`/`delete` and nested `include` entries to strip sensitive scalar fields cleanly (mutually exclusive with `select`).
 - **Strict single-row lookups (`find_first_or_throw`, `find_unique_or_throw`).** Raise `An5NotFoundError` (`code = "P2025"`, exported from `an5_adapter` and generated clients) instead of returning `None` when no record matches.
+- **Cursor-based pagination (`cursor`, `skip`, positive or negative `take`).** Pass `cursor={"id": last_id}, skip=1, take=10` (or negative `take` to page backward while preserving `order_by` order) on `find_many` and `find_first`.
 
 ```python
 rows = db.query_raw(

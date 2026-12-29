@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented `cursor` pagination (`cursor`, `skip`, and positive/negative backward `take` on TypeScript and Python queries) in `queries.md` and `feature-status.md`.
 - Documented `findFirstOrThrow` / `findUniqueOrThrow` and `An5NotFoundError` (`P2025`) in `queries.md` and `feature-status.md`.
 - Documented `omit` field-exclusion queries (reads, returning writes, nested `include`, mutual exclusion with `select`, and generated TS/Python `*Omit` types) in `queries.md` and `feature-status.md`.
 - Documented `distinct` query support (`findMany`/`findFirst` on TypeScript SQL, Google Sheets, and Python, plus typed `FindManyArgs`/`FindFirstArgs` generation) in `queries.md` and `feature-status.md`.
