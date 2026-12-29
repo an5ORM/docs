@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented automatic `JSON`/`JSONB` write serialization and read decoding across TypeScript and Python adapters in `feature-status.md`.
 - Documented Google Sheets relational queries (`some`/`none`/`every`/`is`/`isNot`, eager `include`, filtered `_count`, nested `create`), `skipDuplicates` primary-key deduplication, numeric update operators, and non-empty `where` guards in `feature-status.md`.
 - Documented `npx @an5/orm init --provider <sqlite|postgres|mysql|mssql> --python` multi-provider and Python client scaffolding in `feature-status.md`.
 - Documented VS Code MCP `an5_describe_table` live multi-dialect index introspection and `unique` column metadata in `vscode-mcp.md`.
