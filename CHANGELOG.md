@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented `distinct` query support (`findMany`/`findFirst` on TypeScript SQL, Google Sheets, and Python, plus typed `FindManyArgs`/`FindFirstArgs` generation) in `queries.md` and `feature-status.md`.
 - Reconciled `an5 init` documentation with provider selection (`--provider`/`-p` with aliases and case-insensitive matching), `--template`/`-t` forms, `--python` scaffolding, provider-valid starter types/connection strings, `--force`/`-f` overwrite behavior, strict flag validation, versioned `an5-ir.json` emission, and `schemaVersion`/`contractVersion` major-1 validation across `cli.md`, `api-reference.md`, `feature-status.md`, and `getting-started.md`.
 - Documented PostgreSQL/SQLite transactional `db:push`, quote-aware dotted identifiers, `pgvector`/extension type and covering/partial index pull parity, rollback/dollar-quoted migration hardening, brace/comment-aware `db:cleanup`, and streaming snapshot metadata/row restore with PostgreSQL native arrays and `json`/`jsonb` scalars in `cli.md` and `feature-status.md`.
 - Documented Python `query_raw`/`execute_raw` portable `$N`/`?`/`%s` placeholder translation and generated `An5Client` pool/vector options, `view()`, `close()`, context-manager lifecycle, thread-local transactions, and nested-transaction rejection across `queries.md`, `api-reference.md`, `providers.md`, `transactions.md`, `client-languages.md`, and `feature-status.md`.

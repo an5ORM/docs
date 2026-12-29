@@ -99,6 +99,18 @@ const users = await db.user.findMany({
 });
 ```
 
+## Distinct
+
+Deduplicate results across one or more scalar fields after filtering and sorting (before pagination):
+
+```typescript
+const latestPerRole = await db.user.findMany({
+  distinct: ['role'],
+  orderBy: { createdAt: 'desc' },
+  take: 10
+});
+```
+
 ## Pagination
 
 ### Offset-based
