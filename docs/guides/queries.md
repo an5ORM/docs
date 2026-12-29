@@ -189,6 +189,19 @@ const users = await db.user.findMany({
 });
 ```
 
+## Omit Sensitive Fields
+
+Use `omit` to exclude sensitive scalar fields across reads (`findMany`, `findFirst`, `findUnique`), writes (`create`, `update`, `upsert`, `delete`), and nested `include` blocks while retaining all other scalar fields and relations (`select` and `omit` cannot be combined on the same level):
+
+```typescript
+const safeUsers = await db.user.findMany({
+  omit: { passwordHash: true },
+  include: {
+    posts: { omit: { internalNote: true } },
+  },
+});
+```
+
 ## Complex Query Example
 
 ```typescript
@@ -330,6 +343,7 @@ A few Python-specific details are worth knowing:
 - **Both schema names and `snake_case` aliases work.** `createdAt`/`created_at`,
   `startsWith`/`starts_with`, and `notIn`/`not_in` (plus `mode="insensitive"`) are
   resolved through generated metadata. Unknown field or operator keys raise `ValueError`.
+- **Field exclusion with `omit` and generated `*Omit` dataclasses.** Pass `omit={"password_hash": True}` or `UserOmit(password_hash=True)` on `find_many`/`find_first`/`find_unique`/`create`/`update`/`upsert`/`delete` and nested `include` entries to strip sensitive scalar fields cleanly (mutually exclusive with `select`).
 
 ```python
 rows = db.query_raw(

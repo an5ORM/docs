@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented `omit` field-exclusion queries (reads, returning writes, nested `include`, mutual exclusion with `select`, and generated TS/Python `*Omit` types) in `queries.md` and `feature-status.md`.
 - Documented `distinct` query support (`findMany`/`findFirst` on TypeScript SQL, Google Sheets, and Python, plus typed `FindManyArgs`/`FindFirstArgs` generation) in `queries.md` and `feature-status.md`.
 - Reconciled `an5 init` documentation with provider selection (`--provider`/`-p` with aliases and case-insensitive matching), `--template`/`-t` forms, `--python` scaffolding, provider-valid starter types/connection strings, `--force`/`-f` overwrite behavior, strict flag validation, versioned `an5-ir.json` emission, and `schemaVersion`/`contractVersion` major-1 validation across `cli.md`, `api-reference.md`, `feature-status.md`, and `getting-started.md`.
 - Documented PostgreSQL/SQLite transactional `db:push`, quote-aware dotted identifiers, `pgvector`/extension type and covering/partial index pull parity, rollback/dollar-quoted migration hardening, brace/comment-aware `db:cleanup`, and streaming snapshot metadata/row restore with PostgreSQL native arrays and `json`/`jsonb` scalars in `cli.md` and `feature-status.md`.
