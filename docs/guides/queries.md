@@ -216,6 +216,21 @@ const mustExist = await db.user.findUniqueOrThrow({
   where: { id: 'u1' },
   omit: { passwordHash: true },
 }); // throws An5NotFoundError (code: 'P2025') when no row matches
+
+const createdUsers = await db.user.createManyAndReturn({
+  data: [
+    { email: 'a@example.com', role: 'member' },
+    { email: 'b@example.com', role: 'member' },
+  ],
+  skipDuplicates: true,
+  omit: { passwordHash: true },
+});
+
+const promotedUsers = await db.user.updateManyAndReturn({
+  where: { role: 'member' },
+  data: { role: 'verified' },
+  select: { id: true, email: true, role: true },
+});
 ```
 
 ## Complex Query Example
@@ -361,6 +376,7 @@ A few Python-specific details are worth knowing:
   resolved through generated metadata. Unknown field or operator keys raise `ValueError`.
 - **Field exclusion with `omit` and generated `*Omit` dataclasses.** Pass `omit={"password_hash": True}` or `UserOmit(password_hash=True)` on `find_many`/`find_first`/`find_unique`/`create`/`update`/`upsert`/`delete` and nested `include` entries to strip sensitive scalar fields cleanly (mutually exclusive with `select`).
 - **Strict single-row lookups (`find_first_or_throw`, `find_unique_or_throw`).** Raise `An5NotFoundError` (`code = "P2025"`, exported from `an5_adapter` and generated clients) instead of returning `None` when no record matches.
+- **Returning batch writes (`create_many_and_return`, `update_many_and_return`).** Pass `CreateManyAndReturnArgs` / `UpdateManyAndReturnArgs` (or keyword arguments) with optional `skip_duplicates`, `select`, `omit`, and `include` to insert or update multiple rows and receive the resulting records directly (via native `RETURNING *` on PostgreSQL/SQLite, `OUTPUT INSERTED.*` with trigger fallback on SQL Server, and atomic pre-snapshot + re-fetch on MySQL).
 - **Cursor-based pagination (`cursor`, `skip`, positive or negative `take`).** Pass `cursor={"id": last_id}, skip=1, take=10` (or negative `take` to page backward while preserving `order_by` order) on `find_many` and `find_first`.
 
 ```python
