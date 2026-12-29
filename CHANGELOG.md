@@ -23,6 +23,7 @@
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
 ### Fixed
+- Documented Google Sheets fetch-mode `/values/` REST v4 routes (`values.batchUpdate`/`batchClear`), header expansion, typed `aggregate()`, bounded `deleteAll()`, and batched SQL `UPDATE`/`DELETE` in `feature-status.md`.
 - Documented PostgreSQL native array (`TEXT[]`/`INTEGER[]`/`BYTEA[]`) and `json`/`jsonb` round-trip handling during `db:restore` in `feature-status.md`.
 - Documented PostgreSQL `SAVEPOINT` isolation for TypeScript and Python `vectorSearch` / `vector_search` fallbacks and Python thread-local `create_many(..., skip_duplicates=True)` inside active transactions in `feature-status.md`.
 - Qualified VS Code extension self-updater SHA-256 verification as conditional on the release `SHA256SUMS.txt` asset, and documented `.vsix` ZIP magic-byte validation and per-hop allowlist checks across manual redirects in `feature-status.md` and `vscode-mcp.md`; refined Workspace Tooling vector Explorer listing to live `$listVectorCollections()` discovery across all six external providers.
