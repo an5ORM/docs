@@ -23,6 +23,7 @@
 - Documented full `@n2flowjs/nbase` SDK parity in TypeScript `NBaseVectorClient` and `AdapterTableClient` wiring (multi-collection scoping, batch CRUD/patch, metadata & text helpers, BM25/hybrid/similar/radius/graph search, distance & reranking, admin/cache, NDJSON export/import, agent memory & MCP helpers, `textField`/`upsert` indexing, and security hardening) in `feature-status.md`.
 
 ### Fixed
+- Documented VS Code Workspace Tooling Google Sheets connection probing and Explorer tab/row listing via `listSheets()` and `readRange` in `feature-status.md`.
 - Documented Tier 1 PostgreSQL libpq keyword (`host=... dbname=...`) and `DbName=` DSN normalization parity across TypeScript and Python adapters in `feature-status.md`.
 - Documented PostgreSQL `UDT_NAME` (`pgvector` `vector` / `ARRAY`) and Google Sheets `readRange` header introspection plus `an5_database_health` `googlesheets` provider reporting across `vscode-mcp.md`, `agent-tools.md`, and `feature-status.md`.
 - Documented Google Sheets fetch-mode `/values/` REST v4 routes (`values.batchUpdate`/`batchClear`), header expansion, typed `aggregate()`, bounded `deleteAll()`, and batched SQL `UPDATE`/`DELETE` in `feature-status.md`.
