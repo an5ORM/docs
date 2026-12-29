@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented live PostgreSQL `JSONB` object/array/scalar and `libpq` DSN integration coverage across TypeScript and Python in `feature-status.md`.
 - Documented `pool_min`, `pool_max`, `connection_timeout`, `sqlite_vec`, and `vector_strategy` options on generated Python `An5Client` in `feature-status.md`.
 - Documented automatic `JSON`/`JSONB` write serialization and read decoding across TypeScript and Python adapters in `feature-status.md`.
 - Documented Google Sheets relational queries (`some`/`none`/`every`/`is`/`isNot`, eager `include`, filtered `_count`, nested `create`), `skipDuplicates` primary-key deduplication, numeric update operators, and non-empty `where` guards in `feature-status.md`.
