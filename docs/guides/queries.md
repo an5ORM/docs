@@ -200,6 +200,11 @@ const safeUsers = await db.user.findMany({
     posts: { omit: { internalNote: true } },
   },
 });
+
+const mustExist = await db.user.findUniqueOrThrow({
+  where: { id: 'u1' },
+  omit: { passwordHash: true },
+}); // throws An5NotFoundError (code: 'P2025') when no row matches
 ```
 
 ## Complex Query Example
@@ -344,6 +349,7 @@ A few Python-specific details are worth knowing:
   `startsWith`/`starts_with`, and `notIn`/`not_in` (plus `mode="insensitive"`) are
   resolved through generated metadata. Unknown field or operator keys raise `ValueError`.
 - **Field exclusion with `omit` and generated `*Omit` dataclasses.** Pass `omit={"password_hash": True}` or `UserOmit(password_hash=True)` on `find_many`/`find_first`/`find_unique`/`create`/`update`/`upsert`/`delete` and nested `include` entries to strip sensitive scalar fields cleanly (mutually exclusive with `select`).
+- **Strict single-row lookups (`find_first_or_throw`, `find_unique_or_throw`).** Raise `An5NotFoundError` (`code = "P2025"`, exported from `an5_adapter` and generated clients) instead of returning `None` when no record matches.
 
 ```python
 rows = db.query_raw(
