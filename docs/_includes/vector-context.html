@@ -35,6 +35,10 @@ of against a table. The URL below is what each snippet on this page opens.
 <p class="guide-note">
   <strong>SQLite note:</strong> A <code>VECTOR(n)</code> column stores a BLOB of little-endian float32 and the search is ranked inside the database — by sqlite-vec when it loads, otherwise by the runtime's own <code>an5_vec_*</code> functions or <code>json_each</code>. No extension is required. Write and read a plain array of numbers; see <a href="#sqlite">Vector Search</a>.
 </p>
+{% elsif provider == 'googlesheets' %}
+<p class="guide-note">
+  <strong>Google Sheets note:</strong> Google Sheets has no native vector index. In TypeScript, <code>SheetsTableClient.vectorSearch()</code> ranks the rows returned by <code>findMany({ where })</code> in memory with cosine (default), euclidean, or dot distance; it defaults <code>vectorField</code> to <code>'embedding'</code> and <code>take</code> to <code>10</code>, skips missing or dimension-mismatched embeddings, and returns rows with a <code>distance</code>. Limit table size and filter candidates early.
+</p>
 {% else %}
 <p class="guide-note">
   <strong>{{ provider | capitalize }} note:</strong> This provider has no native vector search in AN5. Where supported, the runtime loads matching rows and ranks their embeddings in memory. Limit table size and filter candidates early.
@@ -43,7 +47,7 @@ of against a table. The URL below is what each snippet on this page opens.
 
 {% assign unavailable = false %}
 {% assign unavailable_reason = '' %}
-{% if provider == 'googlesheets' %}{% assign unavailable = true %}{% assign unavailable_reason = 'The Google Sheets adapter evaluates queries over sheet rows; it has no vector store behind it.' %}{% endif %}
+{% if provider == 'googlesheets' and code != 'typescript' %}{% assign unavailable = true %}{% assign unavailable_reason = 'Google Sheets support exists only in the TypeScript adapter; it has no vector store behind it and ranks matching sheet rows in memory.' %}{% endif %}
 {% if provider == 'mysql' and code != 'typescript' %}{% assign unavailable = true %}{% assign unavailable_reason = 'The TypeScript runtime is the only one with a MySQL adapter.' %}{% endif %}
 {% if vector_only and code == 'swift' %}
 {% assign unavailable = true %}

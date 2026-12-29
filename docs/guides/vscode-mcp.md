@@ -265,6 +265,7 @@ Add the server definition:
 - **Path Traversal Protection**: File operations in `an5_read_schema_file` verify that canonical paths remain strictly within the workspace boundary. Relative escapes (`../`) and external symlinks are rejected.
 - **SQL Guardrails**: `an5_query_database` and `an5_verify_query` accept a single read-only `SELECT` or `WITH ... SELECT` CTE and block schema-altering statements, chained semicolons, data-modifying CTEs, and write queries (including `TRUNCATE`, `REPLACE`, `RETURNING`, `PRAGMA`, `ATTACH`/`DETACH`, `VACUUM`, `REINDEX`, `COPY`, `GRANT`/`REVOKE`).
 - **Protocol Separation**: Standard output (`stdout`) is strictly reserved for JSON-RPC MCP messages. Diagnostic outputs and warnings are redirected to `stderr` (`[an5-orm-mcp]`) to prevent protocol corruption.
+- **Credential Redaction**: Connection probe `stderr`, MCP `an5_verify_query` errors, and `an5_database_health` endpoint/error responses redact URI passwords (including unencoded `@`), key/value secrets (`password`, `pwd`, `privateKey`, `apiKey`, `token`, `accessToken`, `refreshToken`, `clientSecret`, `authToken`, `secret`), `?key=`/`&key=` query secrets, and `Bearer` tokens before returning them.
 - **Mandatory Human Confirmation**: Destructive operations cannot be executed autonomously by an AI agent; the parameter `confirm: true` must be explicitly approved.
 
 ---

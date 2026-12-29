@@ -148,6 +148,10 @@ except RuntimeError as err:
     print(f"Transaction safely rolled back: {err}")
 ```
 
+### Client Lifecycle, Pooling, and Nested Transactions
+
+Generated `An5Client(connection_string=..., sqlite_vec=..., vector_strategy=..., pool_min=1, pool_max=10, connection_timeout=...)` and `create_an5_adapter()` accept the same pool/vector options, and both expose `close()` plus `with ... as db:` context-manager cleanup. On PostgreSQL the adapter lazily creates a thread-safe `psycopg2.pool.ThreadedConnectionPool`, binds each transaction to its thread-local connection, and evicts broken sockets. `db.view(name)` (or `db.adapter.view(name)`) returns a read-only `ViewClient`. A nested `transaction()` inside an active transaction raises `RuntimeError` rather than flattening into the outer transaction.
+
 {% when 'dotnet' %}
 ## Scoped Transaction in C#
 

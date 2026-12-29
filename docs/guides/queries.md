@@ -325,8 +325,20 @@ rows = db.query_raw(
 )
 ```
 
-There is no `@p_0` rewriting, so write the placeholders your dialect expects:
-`%s` on PostgreSQL and MySQL, `?` on SQL Server and SQLite.
+`query_raw` and `execute_raw` translate portable positional placeholders before
+binding values: on PostgreSQL and MySQL, `$1`, `$2`, ... (including reuse and
+out-of-order references) and `?` become `%s`; on SQLite and SQL Server, `$N`
+and `%s` become `?`. A query that already uses its dialect's native placeholder
+(`%s` on PostgreSQL/MySQL or `?` on SQLite/SQL Server) is left unchanged.
+Translation skips string literals, comments, quoted identifiers, and PostgreSQL
+dollar-quoted blocks, and escapes literal `%` when rewriting to `%s`.
+
+```python
+rows = db.query_raw(
+    "SELECT id, email FROM users WHERE email = $1",
+    "alice@example.com",
+)
+```
 
 {% endif %}
 

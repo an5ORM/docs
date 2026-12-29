@@ -491,6 +491,8 @@ const result = await db.$executeRaw`
 
 `$queryRawUnsafe`, `$executeRaw`, and `$executeRawUnsafe` accept positional values with dialect-native placeholders: `$1`, `$2`, ... on PostgreSQL (a placeholder may be reused or referenced out of order) and `?` on SQLite and MySQL. Translation ignores placeholders inside SQL string literals, quoted/bracketed identifiers, `--`/`/* */` comments, and PostgreSQL dollar-quoted blocks. Transaction handles from `$transaction` callbacks and `$begin()` expose the same raw query and execute methods.
 
+Python's `query_raw` and `execute_raw` apply portable positional translation through `prepare_raw_query()`: PostgreSQL/MySQL translate `$N` (with reuse/out-of-order binding) and `?` to `%s`, while SQLite/SQL Server translate `$N` and `%s` to `?`. A query that already contains the dialect's native placeholder (`%s` on PostgreSQL/MySQL or `?` on SQLite/SQL Server) is left unchanged, and translation skips literals, comments, quoted identifiers, and PostgreSQL dollar-quoted blocks. When rewriting to `%s`, literal `%` characters outside driver placeholders are escaped.
+
 ## Batch Payload
 
 ```typescript
@@ -574,6 +576,8 @@ const cfg = parseSheetsConnectionString('googlesheets://spreadsheetId;apiKey=...
 | `SheetsTableClient<T>` | Typed table client over a sheet (`findMany`, `findFirst`, `findUnique`, `create`, `createMany`, `update`, `delete`, `upsert`, `clear`, `deleteAll`, …) |
 
 `SheetsTableClient` normalizes parameterized/nullable string or UUID primary-key types when generating UUIDs, assigns sequential numeric ids for omitted integer `@id` columns on `create()`/`createMany()` (including empty `{}` rows), and merges schema columns into new-sheet headers so generated ids and schema fields are present on row 1. `select` projection applies consistently across `findUnique`, `create`, `update`, `delete`, and `upsert`.
+
+`SheetsTableClient.vectorSearch({ vector, take?, where?, vectorField?, distanceMetric? })` (TypeScript only) ranks the rows returned by `findMany({ where })` in memory with cosine (default), euclidean, or dot distance. It defaults `vectorField` to `'embedding'` and `take` to `10`, rejects non-finite vector elements, parses stringified JSON embeddings, skips missing or dimension-mismatched vectors, and returns rows with a `distance` field.
 
 ### Config functions
 
@@ -706,7 +710,7 @@ Schema/database workflows run through the published `@an5/orm` CLI (`npx @an5/or
 
 | Command | Description |
 |---------|-------------|
-| `npx @an5/orm init [--template basic\|rag-vector\|api] [--force]` | Create a zero-config SQLite sandbox: `an5Orm.config.js`, `.env`, and starter `.an5` schemas |
+| `npx @an5/orm init [--template basic\|rag-vector\|api] [--provider sqlite\|postgres\|mysql\|mssql] [--python] [--force]` | Create a project sandbox (`basic` + SQLite by default): provider-valid starter `.an5` schemas, `.env` with that provider's connection string, and `an5Orm.config.js` (object-shaped `outputs.typescript`; `--python` adds `outputs.python`). `--provider` accepts `postgresql`/`pg` and `sqlserver` aliases and rejects unknown providers; `--template`/`-t` and `--provider`/`-p` accept `=` forms; `--force`/`-f` overwrites existing starter files |
 | `npx @an5/orm dev` | Initialize when needed, run `db:push`, then `generate` and report the configured TypeScript output path |
 
 ### Schema Management

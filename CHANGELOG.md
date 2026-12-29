@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Added
+- Reconciled `an5 init` documentation with provider selection (`--provider`/`-p` with aliases and case-insensitive matching), `--template`/`-t` forms, `--python` scaffolding, provider-valid starter types/connection strings, `--force`/`-f` overwrite behavior, strict flag validation, versioned `an5-ir.json` emission, and `schemaVersion`/`contractVersion` major-1 validation across `cli.md`, `api-reference.md`, `feature-status.md`, and `getting-started.md`.
+- Documented PostgreSQL/SQLite transactional `db:push`, quote-aware dotted identifiers, `pgvector`/extension type and covering/partial index pull parity, rollback/dollar-quoted migration hardening, brace/comment-aware `db:cleanup`, and streaming snapshot metadata/row restore with PostgreSQL native arrays and `json`/`jsonb` scalars in `cli.md` and `feature-status.md`.
+- Documented Python `query_raw`/`execute_raw` portable `$N`/`?`/`%s` placeholder translation and generated `An5Client` pool/vector options, `view()`, `close()`, context-manager lifecycle, thread-local transactions, and nested-transaction rejection across `queries.md`, `api-reference.md`, `providers.md`, `transactions.md`, `client-languages.md`, and `feature-status.md`.
+- Documented TypeScript-only in-memory Google Sheets `SheetsTableClient.vectorSearch()` (defaults, metrics, validation, distance output) and provider-aware unavailable notices across `providers.md`, `api-reference.md`, `feature-status.md`, and `vector-context.html`.
+- Documented credential redaction for `@an5/agent` database tool errors and VS Code MCP probe/verify/health responses (URI passwords, key/value secrets, `?key=`, `Bearer` tokens) in `agent-tools.md`, `vscode-mcp.md`, and `feature-status.md`.
 - Documented live PostgreSQL `JSONB` object/array/scalar and `libpq` DSN integration coverage across TypeScript and Python in `feature-status.md`.
 - Documented `pool_min`, `pool_max`, `connection_timeout`, `sqlite_vec`, and `vector_strategy` options on generated Python `An5Client` in `feature-status.md`.
 - Documented automatic `JSON`/`JSONB` write serialization and read decoding across TypeScript and Python adapters in `feature-status.md`.

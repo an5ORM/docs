@@ -28,22 +28,40 @@ npx @an5/orm <command>
 
 ### 0. Project Bootstrap (`init`, `dev`)
 
-`init` creates a zero-config SQLite sandbox: `an5Orm.config.js` with an object-shaped `outputs.typescript` (`outputDir` + `metadataFile`), `.env` with `DATABASE_URL="sqlite:./dev.sqlite"`, and starter `.an5` schemas in `an5Schema/`.
+`init` scaffolds a project sandbox: `an5Orm.config.js` with an object-shaped `outputs.typescript` (`outputDir` + `metadataFile`), `.env` with a provider-appropriate `DATABASE_URL`, and starter `.an5` schemas in `an5Schema/`. It defaults to the `basic` template on SQLite.
 
 ```bash
-# basic (default), rag-vector, or api
+# Templates: basic (default), rag-vector, or api
 npx @an5/orm init --template basic
+npx @an5/orm init -t rag-vector
 
-# Overwrite existing starter files
+# Providers: sqlite (default), postgres, mysql, or mssql
+# Aliases: postgresql/pg -> postgres, sqlserver -> mssql (case-insensitive)
+npx @an5/orm init --provider postgres --template rag-vector
+
+# Also scaffold outputs.python (metadataFile: ./generated/python/an5_metadata.py)
+npx @an5/orm init --provider postgres --python
+
+# Overwrite existing config, .env, and starter schemas
 npx @an5/orm init --force
 ```
 
-The starter templates use SQLite-valid column types (`TEXT`, `BOOLEAN`, `DATETIME`, `VECTOR(1536)`). Unknown flags and template names are rejected, and existing files are kept unless `--force` is passed.
+Provider defaults and schema types:
 
-`dev` initializes the sandbox when `an5Orm.config.js` is missing, then runs `db:push` and `generate` inside the target directory and prints the configured TypeScript output path:
+| `--provider` | Default `DATABASE_URL` | Starter column types |
+| --- | --- | --- |
+| `sqlite` | `sqlite:./dev.sqlite` | `TEXT`, `BOOLEAN`, `DATETIME`, `VECTOR(1536)` |
+| `postgres` | `postgres://postgres@localhost:5432/app` | `TEXT`, `BOOLEAN`, `TIMESTAMPTZ`, `VECTOR(1536)` |
+| `mysql` | `mysql://root@localhost:3306/app` | `VARCHAR(64)`, `VARCHAR(255)`, `TEXT`, `BOOLEAN`, `DATETIME`, `JSON` |
+| `mssql` | `Server=localhost;Database=app;Trusted_Connection=True;TrustServerCertificate=True;` | `NVARCHAR(64)`, `NVARCHAR(255)`, `NVARCHAR(MAX)`, `BIT`, `DATETIME2`, `VECTOR(1536)` |
+
+`--template`/`-t` accepts a separate value or `--template=<name>`; `--provider`/`-p` accepts a separate value or `--provider=<name>`. Missing provider values, unknown providers, unknown templates, and unknown flags are rejected. Existing `an5Orm.config.js` and `.env` files and non-empty `.an5` schema sets are kept unless `--force`/`-f` is passed.
+
+`dev` initializes the sandbox with the same flags when `an5Orm.config.js` is missing, then runs `db:push` and `generate` inside the target directory and prints the configured TypeScript output path:
 
 ```bash
 npx @an5/orm dev
+npx @an5/orm dev --provider postgres --python
 ```
 
 ### 1. Code Generation (`generate`)
@@ -69,7 +87,7 @@ outputs: {
 **Generated Artifacts:**
 ```text
 an5Client/
-├── typescript/     # TypeScript interfaces and metadata (an5Metadata.ts)
+├── typescript/     # TypeScript interfaces, metadata (an5Metadata.ts), and an5-ir.json
 ├── python/         # Python dataclasses (an5_client.py, an5_metadata.py)
 ├── dotnet/         # .NET entity classes and An5DbContext
 ├── golang/         # Go structs and TableClient[T]
@@ -79,9 +97,11 @@ an5Client/
 └── swift/          # Swift models and An5Db
 ```
 
+When TypeScript output and metadata generation are both enabled, `generate` also writes a versioned schema IR document (`an5-ir.json`, `schemaVersion: "1.0.0"`) beside the configured metadata file. Generated TypeScript metadata includes `contractVersion` and Python metadata includes `contract_version`; adapters validate the semver major (`1`) and reject unsupported or malformed contract versions.
+
 ### 2. Schema Push (`db:push`)
 
-Compares `.an5` definitions with the target database and safely applies additive changes (creates tables, adds missing columns):
+Compares `.an5` definitions with the target database and safely applies additive changes (creates tables, adds missing columns). On PostgreSQL and SQLite the live push runs inside a transaction so partial failures roll back. Dotted/schema-qualified identifiers are split quote-aware, PostgreSQL view comparisons read schema names from `pg_views` and exclude `pg_catalog`/`information_schema` plus `pg_toast%`/`pg_temp_%` system views, and a `VECTOR(...)` column on PostgreSQL automatically provisions `pgvector` with `CREATE EXTENSION IF NOT EXISTS "vector"` when `vector` is not already installed.
 
 ```bash
 npm run db:push
@@ -98,6 +118,8 @@ name before any catalog query runs:
 ```bash
 npm run db:pull
 ```
+
+PostgreSQL introspection resolves extension/user-defined types (`pgvector` `VECTOR(n)`, schema-qualified extension types), canonicalizes type synonyms and spacing, strips balanced parentheses and schema-qualified casts without truncating nested expressions, and preserves covering/partial indexes as `@@index(..., include: [...], filter: "...")` with escaped option text round-tripping.
 
 Existing model and view blocks are located with brace-balanced scanning and their
 attributes are merged without clipping nested arguments. Models containing braces or
@@ -147,6 +169,8 @@ npm run db:migrate:status
 
 Destructive operations (`DROP COLUMN`, `DROP TABLE`, `DROP VIEW`, stale `DROP INDEX` / `DROP CONSTRAINT`) remain commented out by default; pass `--allow-destructive` to `diff` or `generate` to emit executable `DROP` SQL with risk warnings and explicit manual-rollback markers in `-- migrate:down`. Before running executable destructive SQL (`DROP`, `TRUNCATE`, `ALTER COLUMN` / `MODIFY COLUMN`), `db:migrate:apply` and `db:migrate:rollback` list the affected statements, prompt for interactive confirmation in TTY sessions unless `--yes` (`-y`) is passed, and on non-SQLite providers (`mssql`, `postgres`, `mysql`) write bounded pre-mutation JSON row backups in `.an5/snapshots/pre-migrate-*.json` (retaining the 5 newest backups, up to 1,000 rows per affected table) unless `--no-snapshot` is passed.
 
+PostgreSQL migration diffing resolves pgvector/extension user-defined types and type synonyms, ignores invalid indexes, and splits dotted identifiers quote-aware (including `schema.table` names with dots inside quoted parts). PostgreSQL view migrations support schema-qualified create/replace/rollback while excluding `pg_toast%`/`pg_temp_%` system views. Rollback generation emits only the changed `TYPE` or nullable clause for `ALTER COLUMN`, and SQL statement splitting handles dollar-quoted (`$$...$$`/`$tag$...$tag$`) bodies.
+
 Concurrent runs are serialized per provider: SQL Server takes an exclusive
 application lock, PostgreSQL a transaction-scoped advisory lock, MySQL a
 database-scoped `GET_LOCK`/`RELEASE_LOCK`, and SQLite a write transaction. Each
@@ -162,7 +186,7 @@ Detects and drops views and tables that are no longer declared in your `.an5`
 schema files on SQL Server, PostgreSQL, MySQL, and SQLite (views first, child
 tables before parent tables, plus blocking foreign keys), while preserving
 `_an5_migrations` and SQLite internal tables. Other providers are refused by
-name before any catalog query runs.
+name before any catalog query runs. Dotted identifiers are split quote-aware, PostgreSQL catalog names are `quote_ident`-quoted, and schema scanning tracks brace depth and block comments so `@default("{}")` or comments cannot misclassify active tables as orphans.
 
 ```bash
 # Preview the DROP statements without modifying the database
@@ -180,8 +204,8 @@ On file-backed SQLite databases, `db:push`, `db:migrate:apply`, `db:migrate:roll
 
 Inspect, manually create, and safely restore database snapshots in `.an5/snapshots/`:
 
-- **File-backed SQLite**: stores binary `.an5/snapshots/*.bak` backups with WAL checkpointing and removes stale `-wal`/`-shm`/`-journal` sidecars on restore.
-- **SQL Server, PostgreSQL, and MySQL**: streams paginated logical JSON dumps (`data-dump-<provider>.*.json`) or gzip-compressed dumps (`*.json.gz` with `--compress` / `-z` / `--gzip`) across user tables page by page without the 1,000-row migration cap (optional `--tables`, `--page-size`, `--max-rows`, and `--compress`), and restores rows atomically inside transactions in foreign-key-safe order (child-first delete, parent-first insert, automatic SQL Server `SET IDENTITY_INSERT` and PostgreSQL `OVERRIDING SYSTEM VALUE` plus serial/identity sequence synchronization, and interactive/`--yes` confirmation on non-SQLite databases).
+- **File-backed SQLite**: stores binary `.an5/snapshots/*.bak` backups with WAL checkpointing and removes stale `-wal`/`-shm`/`-journal` sidecars on restore. Snapshot path resolution handles `file:`/`sqlite:` URI query/fragment parameters, `//localhost/` prefixes, and ADO `Data Source=...` strings while rejecting in-memory targets.
+- **SQL Server, PostgreSQL, and MySQL**: streams paginated logical JSON dumps (`data-dump-<provider>.*.json`) or gzip-compressed dumps (`*.json.gz` with `--compress` / `-z` / `--gzip`) across user tables page by page without the 1,000-row migration cap (optional `--tables`, `--page-size`, `--max-rows`, and `--compress`). `list`/`--preview` inspect snapshot metadata with streaming SAX parsing and restore streams rows one at a time in foreign-key-safe order (child-first delete, parent-first insert, automatic SQL Server `SET IDENTITY_INSERT` and PostgreSQL `OVERRIDING SYSTEM VALUE` plus serial/identity sequence synchronization, native PostgreSQL array columns and `json`/`jsonb` scalars preserved, and interactive/`--yes` confirmation on non-SQLite databases).
 
 ```bash
 # List available snapshots for the active database/provider
@@ -331,6 +355,8 @@ pending notes into a dated entry. For untagged workspace packages, the last
 committed versioned changelog edit supplies the baseline. `--since <ref>` overrides
 it with an ancestor of `HEAD`. Selected-file releases preserve unmatched pending
 notes. `--changelog-file <path>` supplies reviewed notes instead of generated ones.
+
+CLI argument validation rejects unknown `--` options and missing or flag-like values for value-taking options (`--tag`, `--message`, `--branch`, `--status`, `--priority`, `--id`, `--subdomain`, `--tunnel-port`, `--version`, `--since`, `--changelog-file`, `--files`). `--tunnel-port` must be an integer from `1` to `65535`, and `--version` requires semver and updates npm manifests plus `pyproject.toml`. `--verify-release` requires both `--tag` and `--push`, and `--since` requires `--version` or `--tag` with an ancestor of `HEAD`. Tag releases reject existing local or remote tags and verify `--tag` matches the package version. Unless previewing, the checkout must be on the target branch, selected `--files` releases reject unrelated staged/automatic changes, and `ws` rejects single-repository-only flags (`--tag`, `--version`, `--files`, `--verify-release`, `--changelog-file`, and `--since`).
 
 ```bash
 # Preview release notes from a specific previous release

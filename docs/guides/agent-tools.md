@@ -137,6 +137,8 @@ SQLite, MySQL, SQL Server, and Google Sheets, returning an `indexes` array next 
 
 `execute` runs a single read-only `SELECT` or `WITH ... SELECT` CTE (including `WITH RECURSIVE`), with optional named `params`. Multi-statement input, executable comments, and mutation keywords (`INTO`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `REPLACE`, `GRANT`, `REVOKE`, `EXEC`/`EXECUTE`, `CALL`, `PRAGMA`, `ATTACH`, `DETACH`, `VACUUM`, `REINDEX`, `COPY`, `RETURNING`, `OUTFILE`, `DUMPFILE`, `LOCK`) are rejected, including data-modifying CTEs.
 
+Errors returned by the `database` tool's `execute`, `describe`, `health`, `vector_search`, and `list_collections` actions pass through credential redaction before being surfaced. URI passwords (including unencoded `@`), key/value secrets (`password`, `pwd`, `privateKey`, `apiKey`, `token`, `accessToken`, `refreshToken`, `clientSecret`, `authToken`, `secret`), `?key=`/`&key=` query secrets, and `Bearer` tokens are masked while unrelated keys such as `primaryKey=` are left intact.
+
 ### Actions
 
 | Action | Description | Required Params |

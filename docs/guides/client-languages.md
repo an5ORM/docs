@@ -99,8 +99,10 @@ users = db.user.find_many(
 )
 
 # Raw SQL
-results = db.query_raw("SELECT id, email FROM users WHERE id = %s", user["id"])
+results = db.query_raw("SELECT id, email FROM users WHERE id = $1", user["id"])
 ```
+
+`An5Client` also accepts `connection_string`, `sqlite_vec`, `vector_strategy`, `pool_min`, `pool_max`, and `connection_timeout`, and supports `close()` / `with An5Client() as db:` lifecycle cleanup. `db.view(name)` returns a read-only view client. `query_raw` / `execute_raw` translate portable positional placeholders (`$N`, and `?` where portable) to the driver's native style while respecting existing native placeholders.
 
 ---
 

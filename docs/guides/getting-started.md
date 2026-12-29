@@ -131,10 +131,11 @@ For a local SQLite sandbox without wiring the config by hand:
 
 ```bash
 npx @an5/orm init --template basic   # basic (default), rag-vector, or api
+npx @an5/orm init --provider postgres --template rag-vector --python
 npx @an5/orm dev                    # push the schema and generate the client
 ```
 
-`init` writes `an5Orm.config.js`, `.env`, and starter `.an5` schemas; `dev` reuses an existing config and prints the generated client path. See the [CLI guide]({{ '/guides/cli/' | relative_url }}) for templates and flags.
+`init` writes `an5Orm.config.js`, `.env`, and provider-valid starter `.an5` schemas (`--provider sqlite|postgres|mysql|mssql`; `--python` also scaffolds Python metadata output; `--force` overwrites existing starter files). `dev` reuses an existing config and prints the generated client path. See the [CLI guide]({{ '/guides/cli/' | relative_url }}) for templates and flags.
 
 ## Configuration
 
