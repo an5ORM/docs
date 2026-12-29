@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented bidirectional nested relation writes (`create`, `connect`, `connectOrCreate`, `set`, `update`/`updateMany`, `upsert`, `disconnect`, `delete`/`deleteMany`, and pre-write FK-holding to-one resolution) in `relations.md` and `feature-status.md`.
 - Documented `createManyAndReturn` and `updateManyAndReturn` (`create_many_and_return` / `update_many_and_return` with `skipDuplicates`, `select`/`omit`/`include`, and dialect behavior across SQL, Google Sheets, and Python) in `queries.md` and `feature-status.md`.
 - Documented `cursor` pagination (`cursor`, `skip`, and positive/negative backward `take` on TypeScript and Python queries) in `queries.md` and `feature-status.md`.
 - Documented `findFirstOrThrow` / `findUniqueOrThrow` and `An5NotFoundError` (`P2025`) in `queries.md` and `feature-status.md`.

@@ -154,13 +154,40 @@ const user = await db.user.create({
       create: [
         { title: 'Post 1', content: 'Content 1' },
         { title: 'Post 2', content: 'Content 2' }
-      ]
+      ],
+      connect: { id: 'existing-post-id' },
+      connectOrCreate: {
+        where: { id: 'draft-id' },
+        create: { id: 'draft-id', title: 'Draft', content: '...' },
+      },
     }
   }
 });
+
+// FK-holding to-one relations resolve before INSERT so NOT NULL constraints succeed:
+const post = await db.post.create({
+  data: {
+    title: 'Linked Post',
+    content: '...',
+    author: { connect: { id: user.id } },
+  },
+});
+
+// Parent/child updates support create, connect, connectOrCreate, set, update, updateMany, upsert, disconnect, delete, and deleteMany:
+await db.user.update({
+  where: { id: user.id },
+  data: {
+    posts: {
+      set: [{ id: 'existing-post-id' }],
+      upsert: { where: { id: 'p3' }, create: { title: 'P3', content: '...' }, update: { title: 'Updated P3' } },
+      disconnect: { id: 'existing-post-id' },
+      deleteMany: { published: false },
+    },
+  },
+});
 ```
 
-Child rows created in the same call receive the newly generated parent primary key, including numeric auto-increment/identity keys.
+Child rows created in the same call receive the newly generated parent primary key, including numeric auto-increment/identity keys; missing `connect`/`set` targets raise `An5NotFoundError` (`code: 'P2025'`).
 
 {% when 'python' %}
 ### Include Relations in Python
@@ -224,23 +251,31 @@ posts = db.post.find_many(
 )
 ```
 
-### Nested Create
+### Nested Writes
 
 ```python
-user = db.user.create({
-    "data": {
+user = db.user.create(
+    {
         "email": "sarah@example.com",
         "name": "Sarah",
         "posts": {
-            "create": [
-                {"title": "First Post", "content": "Hello World"}
-            ]
-        }
+            "create": [{"title": "First Post", "content": "Hello World"}],
+            "connect_or_create": {
+                "where": {"id": "p-welcome"},
+                "create": {"id": "p-welcome", "title": "Welcome", "content": "..."},
+            },
+        },
     }
-})
+)
+
+# Parent/child updates support set, connect, connect_or_create, update, update_many, upsert, disconnect, delete, and delete_many:
+db.user.update(
+    where={"id": user["id"]},
+    data={"posts": {"set": [{"id": "p-welcome"}], "delete": {"published": False}}},
+)
 ```
 
-Child rows created in the same call receive the newly generated parent primary key, including numeric auto-increment/identity keys.
+Child rows created in the same call receive the newly generated parent primary key, including numeric auto-increment/identity keys; FK-holding to-one relations (`create`, `connect`, `connect_or_create`) resolve before `INSERT`, and missing targets raise `An5NotFoundError` (`P2025`).
 
 {% when 'dotnet' %}
 ### Querying Relations in C#
