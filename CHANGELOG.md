@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Documented `npx @an5/orm init --provider <sqlite|postgres|mysql|mssql> --python` multi-provider and Python client scaffolding in `feature-status.md`.
 - Documented VS Code MCP `an5_describe_table` live multi-dialect index introspection and `unique` column metadata in `vscode-mcp.md`.
 - Documented Python `query_raw` / `execute_raw` portable `$N` and `?` positional parameter translation alongside TypeScript `$queryRawUnsafe`/`$executeRaw` in `feature-status.md`.
 - Documented automatic PostgreSQL `pgvector` extension provisioning (`CREATE EXTENSION IF NOT EXISTS "vector"` when missing from `pg_extension`) across `db:push` and `db:migrate diff`/`generate` in `feature-status.md`.
