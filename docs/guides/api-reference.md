@@ -35,6 +35,8 @@ const db = createAn5Adapter({
 | `$queryRawUnsafe(query, ...values)` | `Promise<T[]>` | Execute a raw query with positional values and dialect-native placeholders |
 | `$executeRaw(query, ...values)` | `Promise<number>` | Execute a raw statement with positional values |
 | `$executeRawUnsafe(query, ...values)` | `Promise<number>` | Alias of `$executeRaw` for positional values |
+| `$use(middleware)` | `this` | Register cross-cutting middleware (`{ model?, action, args, run }`) across table, view, transaction, and raw query calls (`use(fn)` in Python) |
+| `$on(event, cb)` / `$off(event, cb)` | `this` | Subscribe/unsubscribe telemetry callbacks for `'query'` (`{ timestamp, query, params?, duration, dialect }`) and `'error'` (`{ ..., error, message }`) events (`on`/`off` in Python) |
 
 ---
 
