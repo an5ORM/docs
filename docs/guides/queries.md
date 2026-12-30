@@ -188,13 +188,18 @@ const stats = await db.order.aggregate({
 const ordersByUser = await db.order.groupBy({
   by: ['status'],
   where: { total: { gte: 10 } },
-  orderBy: { status: 'asc' },
+  orderBy: [
+    { _sum: { total: { sort: 'desc', nulls: 'last' } } },
+    { status: 'asc' }
+  ],
   skip: 0,
   take: 10,
   _count: true,
   _sum: { total: true }
 });
 ```
+
+`groupBy()` `orderBy` accepts grouped scalar fields as well as aggregate clauses (`_count` as a direction/object or `{ _all, <field> }`, plus `_sum`, `_avg`, `_min`, and `_max` maps, each supporting `SortOrderInput` `nulls: 'first' | 'last'`) across TypeScript SQL, Google Sheets, and Python.
 
 ## Nested Relation Pagination
 
