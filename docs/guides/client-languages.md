@@ -106,7 +106,7 @@ users = db.user.find_many(
 results = db.query_raw("SELECT id, email FROM users WHERE id = $1", user["id"])
 ```
 
-`An5Client` also accepts `connection_string`, `sqlite_vec`, `vector_strategy`, `pool_min`, `pool_max`, and `connection_timeout`, and supports `close()` / `with An5Client() as db:` lifecycle cleanup. `db.view(name)` returns a read-only view client. `query_raw` / `execute_raw` translate portable positional placeholders (`$N`, and `?` where portable) to the driver's native style while respecting existing native placeholders.
+`An5Client` also accepts `connection_string`, `sqlite_vec`, `vector_strategy`, `pool_min`, `pool_max`, and `connection_timeout`, exposes `use(fn)`, `on(event, cb)`, `off(event, cb)`, and `emit(event, *args)` for middleware and `'query'`/`'error'` telemetry, and supports `close()` / `with An5Client() as db:` lifecycle cleanup. `db.view(name)` returns a read-only view client. `query_raw` / `execute_raw` translate portable positional placeholders (`$N`, and `?` where portable) to the driver's native style while respecting existing native placeholders.
 
 Generated model clients also expose `find_first_or_throw`/`find_unique_or_throw` (raising `An5NotFoundError` with `code == "P2025"`), `create_many_and_return`/`update_many_and_return`, `cursor`/`distinct`/`omit`, string/list/dict aggregate field selectors, `vector_search(..., max_distance=...)`, and `transaction(fn, isolation_level=..., timeout=...)` with `timeout` in seconds (nested `transaction()` raises `RuntimeError`).
 
