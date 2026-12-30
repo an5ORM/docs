@@ -68,7 +68,7 @@ const users = await db.user.findMany({
 });
 ```
 
-`contains`, `startsWith`, and `endsWith` escape literal `%` and `_` wildcards across PostgreSQL, MySQL, SQL Server, and SQLite (`ESCAPE '!'`, plus `[` on SQL Server and `\` protection on MySQL) so literal characters in user search strings match verbatim. Including `null`/`None` in `in` or `notIn` lists expands to SQL-safe `(... IN (...) OR col IS NULL)` and `(... NOT IN (...) AND col IS NOT NULL)` predicates across SQL adapters and Python.
+`contains`, `startsWith`, and `endsWith` escape literal `%` and `_` wildcards across PostgreSQL, MySQL, SQL Server, and SQLite (`ESCAPE '!'`, plus `[` on SQL Server and `\` protection on MySQL) so literal characters in user search strings match verbatim. Including `null`/`None` in `in` or `notIn` lists expands to SQL-safe `(... IN (...) OR col IS NULL)` and `(... NOT IN (...) AND col IS NOT NULL)` predicates across all eight adapter runtimes (TypeScript, Python, Go, Rust, .NET, Java, Kotlin, and Swift).
 
 ### Logical Operators
 
