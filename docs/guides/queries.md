@@ -96,10 +96,13 @@ const users = await db.user.findMany({
 const users = await db.user.findMany({
   orderBy: [
     { role: 'asc' },
+    { bio: { sort: 'desc', nulls: 'last' } },
     { createdAt: 'desc' }
   ]
 });
 ```
+
+In TypeScript (`An5.SortOrderInput`) and Python (`SortOrderInput` or `{"sort": "desc", "nulls": "last"}`), nullable fields accept `{ sort: 'asc' | 'desc', nulls?: 'first' | 'last' }`. PostgreSQL and SQLite emit native `NULLS FIRST` / `NULLS LAST`, MySQL and SQL Server use `CASE WHEN ... IS NULL` prefix ordering, and Google Sheets enforces the requested null position in memory across `findMany`, `cursor`, `include`, and `groupBy`.
 
 ## Distinct
 
