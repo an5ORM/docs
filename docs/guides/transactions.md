@@ -114,6 +114,8 @@ await db.$transaction(async (tx) => {
 });
 ```
 
+A nested array-form `tx.$transaction([...])` runs its promises with `Promise.all` without opening a savepoint (its options are still validated). On SQL Server a nested savepoint commit is a no-op; the savepoint is released with the outer transaction. Nested `$transaction`/`$begin` calls reject a changed isolation level with `Nested savepoint transactions cannot change transaction isolationLevel`.
+
 ## Isolation Levels & Timeouts
 
 Pass `{ isolationLevel, timeout }` to `$transaction(fn, options)` or `$begin(options)` (`timeout` in milliseconds):

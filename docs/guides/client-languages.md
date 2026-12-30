@@ -69,15 +69,19 @@ await db.user.update({
 await db.user.delete({ where: { id: user.id } });
 ```
 
+Generated TypeScript clients expose `findFirstOrThrow`/`findUniqueOrThrow` (raising `An5NotFoundError` from `@an5/adapters`, code `P2025`), `createManyAndReturn`/`updateManyAndReturn`, `cursor`/`distinct`/`omit`, string/array/map aggregate field selectors, `$transaction(fn, { isolationLevel, timeout })`/`$begin(options)`, and `vectorSearch({ ..., maxDistance })`. `An5.TransactionIsolationLevel` and `An5.TransactionOptions` are generated types.
+
 ---
 
 ## 2. Python
 
 ### Output & Setup
 Generated under `an5Client/python/`:
-* `an5_client.py`: The `An5Client` entry point.
+* `an5_client.py`: The `An5Client` entry point (re-exported with `An5NotFoundError` from `__init__.py`).
 * `an5_models.py`: Data classes with TypedDict row shapes.
-* `an5_orm_types.py`: Type-safe filter objects (`StringFilter`, `IntFilter`, etc.).
+* `an5_orm_types.py`: Type-safe filter objects (`StringFilter`, `IntFilter`, etc.), `<Model>Omit` models, and typed `Find*Args`/`CreateManyAndReturnArgs`/`UpdateManyAndReturnArgs` dataclasses.
+* Per-model `<Model>.py` files: model row, filter, input, and include types.
+* `an5_metadata.py`: Contract metadata (`CONTRACT_VERSION`, model/table/field/relation maps).
 
 ### Usage
 ```python
@@ -103,6 +107,8 @@ results = db.query_raw("SELECT id, email FROM users WHERE id = $1", user["id"])
 ```
 
 `An5Client` also accepts `connection_string`, `sqlite_vec`, `vector_strategy`, `pool_min`, `pool_max`, and `connection_timeout`, and supports `close()` / `with An5Client() as db:` lifecycle cleanup. `db.view(name)` returns a read-only view client. `query_raw` / `execute_raw` translate portable positional placeholders (`$N`, and `?` where portable) to the driver's native style while respecting existing native placeholders.
+
+Generated model clients also expose `find_first_or_throw`/`find_unique_or_throw` (raising `An5NotFoundError` with `code == "P2025"`), `create_many_and_return`/`update_many_and_return`, `cursor`/`distinct`/`omit`, string/list/dict aggregate field selectors, `vector_search(..., max_distance=...)`, and `transaction(fn, isolation_level=..., timeout=...)` with `timeout` in seconds (nested `transaction()` raises `RuntimeError`).
 
 ---
 

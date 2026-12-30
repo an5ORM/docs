@@ -26,9 +26,15 @@ const db = createAn5Adapter({
 |---|---|---|
 | `db[modelName]` | `AdapterTableClient<T>` | Dynamic model access property (e.g. `db.user`, `db.order`) |
 | `table(name)` | `AdapterTableClient<T>` | Explicit dynamic table client instance (`adapter.table('User')`) |
+| `view(name)` | `ViewClient<T>` | Read-only view client |
 | `$connect()` | `Promise<void>` | Establish connection to database |
 | `$disconnect()` | `Promise<void>` | Close database connection pool |
-| `$transaction(fn, options?)` | `Promise<T>` | Execute callback-style transaction |
+| `$transaction(fn, options?)` | `Promise<T>` | Execute callback-style transaction; `options` accepts `isolationLevel` and `timeout` (ms). The array overload runs promises with `Promise.all` |
+| `$begin(options?)` | `Promise<An5AdapterTx>` | Start an interactive transaction with `$commit()`/`$rollback()`; accepts `isolationLevel` and `timeout` (ms) |
+| `exec(query, params?)` | `Promise<T[]>` | Execute SQL with a named parameter map |
+| `$queryRawUnsafe(query, ...values)` | `Promise<T[]>` | Execute a raw query with positional values and dialect-native placeholders |
+| `$executeRaw(query, ...values)` | `Promise<number>` | Execute a raw statement with positional values |
+| `$executeRawUnsafe(query, ...values)` | `Promise<number>` | Alias of `$executeRaw` for positional values |
 
 ---
 
@@ -45,12 +51,17 @@ db.model.findFirst(params: FindFirstArgs): Promise<Model | null>
 {
   where?: WhereInput,
   orderBy?: OrderByInput,
+  cursor?: WhereInput,
   include?: IncludeInput,
   select?: SelectInput,
+  omit?: Record<string, boolean>,
+  distinct?: string | string[],
   skip?: number,
   take?: number
 }
 ```
+
+`findFirstOrThrow(params?)` accepts the same arguments and throws `An5NotFoundError` (`code: 'P2025'`) when no row matches.
 
 ### findMany
 
@@ -63,12 +74,26 @@ db.model.findMany(params: FindManyArgs): Promise<Model[]>
 {
   where?: WhereInput,
   orderBy?: OrderByInput | OrderByInput[],
+  cursor?: WhereInput,
   include?: IncludeInput,
   select?: SelectInput,
+  omit?: Record<string, boolean>,
+  distinct?: string | string[],
   skip?: number,
   take?: number
 }
 ```
+
+Cursor pagination supports a non-negative integer `skip` and an integer `take`; a negative `take` pages backward while keeping `orderBy` order, `take: 0` returns `[]`, and omitting `orderBy` orders by the primary key (first field) ascending. `distinct` accepts a field name or array of scalar field names (validated and deduplicated). `omit` must be a boolean map and cannot be combined with `select`.
+
+### findUnique
+
+```typescript
+db.model.findUnique(params: FindUniqueArgs): Promise<Model | null>
+db.model.findUniqueOrThrow(params: FindUniqueArgs): Promise<Model>
+```
+
+**Params:** `{ where: WhereInput, include?: IncludeInput, select?: SelectInput, omit?: Record<string, boolean> }`. `findUniqueOrThrow` throws `An5NotFoundError` (`code: 'P2025'`) when no row matches.
 
 ### create
 
@@ -81,7 +106,8 @@ db.model.create(params: CreateArgs): Promise<Model>
 {
   data: CreateInput,
   include?: IncludeInput,
-  select?: SelectInput
+  select?: SelectInput,
+  omit?: Record<string, boolean>
 }
 ```
 
@@ -103,6 +129,25 @@ db.model.createMany(params: CreateManyArgs): Promise<BatchPayload>
 
 When `skipDuplicates: true` (Python `skip_duplicates`, Go `SkipDuplicates`), only duplicate-key constraint errors for the active dialect are skipped; other errors propagate.
 
+### createManyAndReturn
+
+```typescript
+db.model.createManyAndReturn(params: CreateManyAndReturnArgs): Promise<Model[]>
+```
+
+**Params:**
+```typescript
+{
+  data: CreateInput[],
+  skipDuplicates?: boolean,
+  include?: IncludeInput,
+  select?: SelectInput,
+  omit?: Record<string, boolean>
+}
+```
+
+Inserts multiple rows and returns the created rows. PostgreSQL/SQLite use batch `RETURNING *`; SQL Server uses `OUTPUT INSERTED.*` when `skipDuplicates` is off and falls back on trigger tables; MySQL and pagination-sized/heterogeneous/relation-writing batches fall back per row (with a PostgreSQL savepoint when skipping duplicates inside a transaction). `omit` cannot be combined with `select`.
+
 ### update
 
 ```typescript
@@ -115,7 +160,8 @@ db.model.update(params: UpdateArgs): Promise<Model>
   where: WhereInput,
   data: UpdateInput,
   include?: IncludeInput,
-  select?: SelectInput
+  select?: SelectInput,
+  omit?: Record<string, boolean>
 }
 ```
 
@@ -135,6 +181,25 @@ db.model.updateMany(params: UpdateManyArgs): Promise<BatchPayload>
 }
 ```
 
+### updateManyAndReturn
+
+```typescript
+db.model.updateManyAndReturn(params: UpdateManyAndReturnArgs): Promise<Model[]>
+```
+
+**Params:**
+```typescript
+{
+  where?: WhereInput,
+  data: UpdateInput,
+  include?: IncludeInput,
+  select?: SelectInput,
+  omit?: Record<string, boolean>
+}
+```
+
+Updates matching rows and returns the updated rows. PostgreSQL/SQLite use `RETURNING *`; SQL Server uses `OUTPUT INSERTED.*` with a fallback on trigger tables; MySQL and SQL Server fallback paths snapshot the matching rows before the update and re-fetch them afterward. Nested relation writes are rejected (`updateManyAndReturn does not support nested relation writes`). `omit` cannot be combined with `select`.
+
 ### upsert
 
 ```typescript
@@ -148,7 +213,8 @@ db.model.upsert(params: UpsertArgs): Promise<Model>
   create: CreateInput,
   update: UpdateInput,
   include?: IncludeInput,
-  select?: SelectInput
+  select?: SelectInput,
+  omit?: Record<string, boolean>
 }
 ```
 
@@ -165,11 +231,12 @@ db.model.delete(params: DeleteArgs): Promise<Model>
 {
   where: WhereInput,
   include?: IncludeInput,
-  select?: SelectInput
+  select?: SelectInput,
+  omit?: Record<string, boolean>
 }
 ```
 
-The TypeScript, Python, and Go adapters reject an empty `where` so an accidental call cannot delete every row; `include` and `select` (Go `Include`/`Select`) project the deleted row.
+The TypeScript, Python, and Go adapters reject an empty `where` so an accidental call cannot delete every row; `include`, `select`, and `omit` (Go `Include`/`Select`) project the deleted row.
 
 ### deleteMany
 
@@ -200,13 +267,15 @@ db.model.aggregate(params: AggregateArgs): Promise<AggregateResult>
 ```typescript
 {
   where?: WhereInput,
-  _count?: boolean,
-  _sum?: { field: boolean },
-  _avg?: { field: boolean },
-  _min?: { field: boolean },
-  _max?: { field: boolean }
+  _count?: boolean | string | string[] | Record<string, boolean>,
+  _sum?: string | string[] | Record<string, boolean>,
+  _avg?: string | string[] | Record<string, boolean>,
+  _min?: string | string[] | Record<string, boolean>,
+  _max?: string | string[] | Record<string, boolean>
 }
 ```
+
+`_count`, `_sum`, `_avg`, `_min`, and `_max` accept a field name string, an array of field names, or a boolean field map (truthy entries are selected). TypeScript SQL and Python return nested buckets (`_count._all`, `_sum.total`, …); in Python, per-field `_count` selectors use an array or boolean map (a field-name string counts all rows). Google Sheets `aggregate()` returns flattened `_sum_field`/`_avg_field`/`_min_field`/`_max_field` keys and `_count` as a number or per-field object when count targets are specified.
 
 ### groupBy
 
@@ -222,13 +291,15 @@ db.model.groupBy(params: GroupByArgs): Promise<GroupByResult[]>
   orderBy?: OrderByInput | OrderByInput[],
   skip?: number,
   take?: number,
-  _count?: true | { _all?: true; field?: true },
-  _sum?: { numericField?: true },
-  _avg?: { numericField?: true },
-  _min?: { field?: true },
-  _max?: { field?: true }
+  _count?: boolean | string | string[] | { _all?: boolean; [field: string]: boolean },
+  _sum?: string | string[] | Record<string, boolean>,
+  _avg?: string | string[] | Record<string, boolean>,
+  _min?: string | string[] | Record<string, boolean>,
+  _max?: string | string[] | Record<string, boolean>
 }
 ```
+
+`groupBy()` returns nested `_sum`/`_avg`/`_min`/`_max` buckets per group; `_count` is scalar for `true`/`'_all'` and an object with `_all` plus per-field counts for field selectors.
 
 ### vectorSearch
 
@@ -239,17 +310,29 @@ db.model.vectorSearch(params: VectorSearchArgs): Promise<Model[]>
 **Params:**
 ```typescript
 {
-  vector: number[],
+  vector?: number[],
+  text?: string,
   vectorField?: string,
   take?: number,
   distanceMetric?: 'cosine' | 'euclidean' | 'dot',
   vectorElementType?: 'float32' | 'float16' | 'uint8',
+  vectorStrategy?: 'auto' | 'sqlite-vec' | 'udf' | 'sql' | 'memory',
   where?: WhereInput,
-  include?: IncludeInput
+  maxDistance?: number,
+  collection?: string,
+  namespace?: string,
+  efSearch?: number,
+  includeText?: boolean,
+  rerank?: boolean,
+  rerankingMethod?: string,
+  rerankLambda?: number,
+  rerankWeights?: Record<string, number>,
+  alpha?: number,
+  rrfK?: number
 }
 ```
 
-Returns `(Model & { distance: number })[]`, ordered by distance ascending.
+Returns `(Model & { distance: number })[]`, ordered by distance ascending. `vector` is required for relational/SQLite searches and can be omitted for NBase text/hybrid search when `text` is supplied. `maxDistance` must be a finite number (booleans, empty strings, `NaN`, and `Infinity` are rejected); rows whose distance exceeds it are excluded before the final `take` on `pgvector`, SQLite strategies, SQL Server, in-memory scoring, Google Sheets, NBase, and external vector stores. `include`, `select`, and `omit` projections are not applied to vector results: each hit is the full hydrated row, with `VECTOR(n)`/`JSONB` columns decoded after hydration.
 
 Each provider ranks in the database when it can, and scores the column in the
 client when it cannot: dedicated vector databases (NBase, Qdrant, Chroma, Pinecone, Weaviate, Milvus),
@@ -259,8 +342,7 @@ scored is left out rather than returned with a null distance.
 
 `vectorElementType` applies to SQL Server only; SQLite stores a `VECTOR(n)`
 column as a BLOB of little-endian float32 and decodes both that and the older
-JSON text form on read. `include` is not applied to vector results: a hit is the
-whole row.
+JSON text form on read.
 
 ## Where Input
 
@@ -445,15 +527,14 @@ await db.$transaction(async (tx) => {
 });
 ```
 
-`$transaction` is callback-based and automatically commits or rolls back.
-Calling `tx.$transaction()` inside an active transaction reuses the same
-transactional executor when the adapter does not provide native nested
-transactions.
+`$transaction` is callback-based and automatically commits or rolls back. The optional second argument accepts `{ isolationLevel?, timeout? }` (`timeout` in milliseconds); timeout aborts the transaction handle, rolls back, and rejects with a timeout error. The array form (`$transaction([promiseA, promiseB])`) runs the promises with `Promise.all` without opening a transaction or savepoint.
+
+Calling `tx.$transaction()` or `tx.$begin()` inside an active `An5AdapterTx` creates a nested savepoint: `SAVEPOINT`/`RELEASE SAVEPOINT`/`ROLLBACK TO SAVEPOINT` on PostgreSQL, MySQL, and SQLite, and `SAVE TRANSACTION`/`ROLLBACK TRANSACTION` on SQL Server (where nested commit is a no-op). Nested blocks support `timeout` but reject changing `isolationLevel` with `Nested savepoint transactions cannot change transaction isolationLevel`; on error only that savepoint rolls back.
 
 ### Interactive Transactions
 
 ```typescript
-const tx = await db.$begin();
+const tx = await db.$begin({ isolationLevel: 'ReadCommitted', timeout: 5000 });
 
 try {
   await tx.user.update({ where: { id: userId }, data: { active: true } });
@@ -464,9 +545,7 @@ try {
 }
 ```
 
-`$begin()` requires the underlying adapter or custom executor to expose
-interactive transaction support. Google Sheets does not support interactive
-transactions.
+`$begin(options?)` accepts the same `isolationLevel` and `timeout` (ms) options and requires the underlying adapter or custom executor to expose interactive transaction support. Google Sheets does not support interactive transactions, and nested `$begin()` blocks reject changing `isolationLevel`.
 
 ## Raw Queries
 
@@ -489,7 +568,7 @@ const result = await db.$executeRaw`
 `;
 ```
 
-`$queryRawUnsafe`, `$executeRaw`, and `$executeRawUnsafe` accept positional values with dialect-native placeholders: `$1`, `$2`, ... on PostgreSQL (a placeholder may be reused or referenced out of order) and `?` on SQLite and MySQL. Translation ignores placeholders inside SQL string literals, quoted/bracketed identifiers, `--`/`/* */` comments, and PostgreSQL dollar-quoted blocks. Transaction handles from `$transaction` callbacks and `$begin()` expose the same raw query and execute methods.
+On `@an5/adapters`, raw positional execution uses `$queryRawUnsafe`, `$executeRaw`, and `$executeRawUnsafe` with dialect-native placeholders: `$1`, `$2`, ... on PostgreSQL (a placeholder may be reused or referenced out of order) and `?` on SQLite and MySQL. Translation ignores placeholders inside SQL string literals, quoted/bracketed identifiers, `--`/`/* */` comments, and PostgreSQL dollar-quoted blocks. Transaction handles from `$transaction` callbacks and `$begin()` expose the same raw query and execute methods. Generated `An5Client` stubs also declare `$queryRaw`/`$executeRaw` template-tag methods.
 
 Python's `query_raw` and `execute_raw` apply portable positional translation through `prepare_raw_query()`: PostgreSQL/MySQL translate `$N` (with reuse/out-of-order binding) and `?` to `%s`, while SQLite/SQL Server translate `$N` and `%s` to `?`. A query that already contains the dialect's native placeholder (`%s` on PostgreSQL/MySQL or `?` on SQLite/SQL Server) is left unchanged, and translation skips literals, comments, quoted identifiers, and PostgreSQL dollar-quoted blocks. When rewriting to `%s`, literal `%` characters outside driver placeholders are escaped.
 
@@ -505,18 +584,24 @@ Python's `query_raw` and `execute_raw` apply portable positional translation thr
 
 ```typescript
 import { An5ClientKnownRequestError } from '@an5/orm';
+import { An5NotFoundError } from '@an5/adapters';
 
 try {
   await db.user.create({
     data: { email: 'john@example.com' }
   });
+  await db.user.findUniqueOrThrow({ where: { id: 'missing' } });
 } catch (error) {
-  if (error instanceof An5ClientKnownRequestError) {
+  if (error instanceof An5NotFoundError) {
+    console.log('Not found:', error.code); // 'P2025'
+  } else if (error instanceof An5ClientKnownRequestError) {
     console.log('Code:', error.code);
     console.log('Message:', error.message);
   }
 }
 ```
+
+`findFirstOrThrow` and `findUniqueOrThrow` (and missing relation `connect`/`set` targets) raise `An5NotFoundError` with `code: 'P2025'`; it is exported from `@an5/adapters`. Python's `find_first_or_throw`/`find_unique_or_throw` raise `An5NotFoundError` (exported from `an5_adapter` and generated clients).
 
 ## Known Error Codes
 
@@ -571,13 +656,13 @@ const cfg = parseSheetsConnectionString('googlesheets://spreadsheetId;apiKey=...
 
 | Class | Description |
 |-------|-------------|
-| `An5Adapter` | Dialect-agnostic adapter (`exec`, `executeRaw`, `table`, `$transaction`, `$connect`, `$disconnect`) |
+| `An5Adapter` | Dialect-agnostic adapter (`exec`, `$queryRawUnsafe`, `$executeRaw`, `$executeRawUnsafe`, `table`, `view`, `$transaction`, `$begin`, `$connect`, `$disconnect`) |
 | `An5SheetsAdapter` | Spreadsheet adapter. Adds `readRange`, `writeRange`, `appendRange`, `listSheets`, `deleteSheet` |
-| `SheetsTableClient<T>` | Typed table client over a sheet (`findMany`, `findFirst`, `findUnique`, `create`, `createMany`, `update`, `delete`, `upsert`, `clear`, `deleteAll`, …) |
+| `SheetsTableClient<T>` | Typed table client over a sheet (`findMany`, `findFirst`, `findFirstOrThrow`, `findUnique`, `findUniqueOrThrow`, `create`, `createMany`, `createManyAndReturn`, `update`, `updateMany`, `updateManyAndReturn`, `delete`, `deleteMany`, `upsert`, `aggregate`, `groupBy`, `vectorSearch`, `clear`, `deleteAll`, …) |
 
-`SheetsTableClient` normalizes parameterized/nullable string or UUID primary-key types when generating UUIDs, assigns sequential numeric ids for omitted integer `@id` columns on `create()`/`createMany()` (including empty `{}` rows), and merges schema columns into new-sheet headers so generated ids and schema fields are present on row 1. `select` projection applies consistently across `findUnique`, `create`, `update`, `delete`, and `upsert`.
+`SheetsTableClient` normalizes parameterized/nullable string or UUID primary-key types when generating UUIDs, assigns sequential numeric ids for omitted integer `@id` columns on `create()`/`createMany()` (including empty `{}` rows), and merges schema columns into new-sheet headers so generated ids and schema fields are present on row 1. `select`/`omit` projection applies consistently across reads, writes, returning writes, and nested includes. It also supports `cursor` pagination (including backward negative `take`), `distinct`, bidirectional nested relation writes (`create`, `connect`, `connectOrCreate`, `set`, `update`/`updateMany`, `upsert`, `disconnect`, `delete`/`deleteMany`), and aggregate selectors as a string, array, or boolean map (`aggregate()` returns flattened `_sum_field` keys while `groupBy()` returns nested buckets).
 
-`SheetsTableClient.vectorSearch({ vector, take?, where?, vectorField?, distanceMetric? })` (TypeScript only) ranks the rows returned by `findMany({ where })` in memory with cosine (default), euclidean, or dot distance. It defaults `vectorField` to `'embedding'` and `take` to `10`, rejects non-finite vector elements, parses stringified JSON embeddings, skips missing or dimension-mismatched vectors, and returns rows with a `distance` field.
+`SheetsTableClient.vectorSearch({ vector, take?, where?, vectorField?, distanceMetric?, maxDistance? })` (TypeScript only) ranks the rows returned by `findMany({ where })` in memory with cosine (default), euclidean, or dot distance. It defaults `vectorField` to `'embedding'` and `take` to `10`, validates `maxDistance` as a finite number, rejects non-finite vector elements, parses stringified JSON embeddings, skips missing or dimension-mismatched vectors, excludes rows over `maxDistance`, and returns rows with a `distance` field.
 
 ### Config functions
 

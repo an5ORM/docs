@@ -35,6 +35,8 @@ Use a dedicated vector database when the embedding table is too large to scan: t
 vector database and the rows stay in your relational table, so a search never loads the
 table into memory.
 
+TypeScript table clients (including Google Sheets) and Python table clients accept an optional finite distance threshold — `maxDistance` in TypeScript and `max_distance` in Python — that drops rows whose distance exceeds the threshold before the final `take`. Booleans, empty strings, `NaN`, and infinite values are rejected. Hydrated vector results decode `VECTOR(n)`/`JSONB` columns back into arrays/objects.
+
 {% include vector-context.html %}
 
 {% assign selected_code = page.docs_code | default: "typescript" %}
@@ -151,19 +153,27 @@ const results = await db.document.vectorSearch({
 });
 ```
 
-### With Relations
+### Limiting Distance
 
 ```typescript
 const results = await db.document.vectorSearch({
   vector: queryEmbedding,
   vectorField: 'embedding',
-  include: {
-    author: {
-      select: { name: true }
-    },
-    tags: true
-  },
+  maxDistance: 0.25,
   take: 10
+});
+```
+
+### Returned Rows
+
+`vectorSearch` does not apply `include`, `select`, or `omit` projections: every hit is the full hydrated row with a `distance` field. If you need relations, load them in a follow-up query using the returned row ids:
+
+```typescript
+const docs = await db.document.vectorSearch({ vector: queryEmbedding, take: 10 });
+const ids = docs.map(doc => doc.id);
+const hydrated = await db.document.findMany({
+  where: { id: { in: ids } },
+  include: { author: { select: { name: true } }, tags: true },
 });
 ```
 

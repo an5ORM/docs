@@ -111,6 +111,8 @@ const latestPerRole = await db.user.findMany({
 });
 ```
 
+`distinct` accepts a field name string or an array of scalar field names; entries are validated against the model, must be non-empty strings, and are deduplicated. SQL and Python adapters implement it with `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)`, keep the first row per partition, and strip the internal row-number column; Google Sheets deduplicates in memory. `distinct` composes with `cursor` pagination and `findFirst`.
+
 ## Pagination
 
 ### Offset-based
@@ -135,6 +137,8 @@ const nextPage = await db.user.findMany({
 });
 ```
 
+`cursor` takes a non-empty filter object; `skip` must be a non-negative integer and `take` an integer (`take: 0` returns an empty list). A negative `take` pages backward while still returning results in `orderBy` order. When `orderBy` is omitted, cursor pagination defaults to ordering by the primary key (first field) ascending.
+
 ## Aggregations
 
 ### Basic Aggregations
@@ -156,6 +160,22 @@ console.log({
   max: stats._max.total
 });
 ```
+
+### Field Selectors
+
+Across TypeScript SQL, Google Sheets, and Python, `_sum`, `_avg`, `_min`, and `_max` accept a field name string, an array of field names, or a boolean field map:
+
+```typescript
+const stats = await db.order.aggregate({
+  _count: ['id', 'userId'],
+  _sum: ['total'],
+  _avg: { total: true },
+  _min: 'total',
+  _max: 'total',
+});
+```
+
+`_count: '_all'` (or `true`) counts all rows; field selectors add per-field counts under `_count` alongside `_all`. In TypeScript SQL and Google Sheets a single field-name string works as a `_count` selector; in Python, per-field `_count` selectors use an array or boolean map (a field-name string counts all rows). In TypeScript these selectors are accepted by the runtime adapter (`@an5/adapters`); the generated `AggregateArgs`/`GroupByArgs` interfaces currently declare boolean-map selector shapes. TypeScript SQL and Python return nested buckets (`_count._all`, `_sum.total`, `_avg.total`, …) while Google Sheets `aggregate()` returns flattened `_sum_field`/`_avg_field`/`_min_field`/`_max_field` keys and `_count` as a number for `true`/`'_all'` (or an object `{ _all, field }` when count targets are given). `groupBy()` returns nested `_sum`/`_avg`/`_min`/`_max` buckets per group in all three; `_count` is scalar for `true`/`'_all'` and an object with `_all` plus per-field counts for field selectors.
 
 ### Group By
 
@@ -202,7 +222,7 @@ const users = await db.user.findMany({
 
 ## Omit Sensitive Fields
 
-Use `omit` to exclude sensitive scalar fields across reads (`findMany`, `findFirst`, `findUnique`), writes (`create`, `update`, `upsert`, `delete`), and nested `include` blocks while retaining all other scalar fields and relations (`select` and `omit` cannot be combined on the same level):
+Use `omit` to exclude sensitive scalar fields across reads (`findMany`, `findFirst`, `findUnique`), writes (`create`, `update`, `upsert`, `delete`), returning writes (`createManyAndReturn`, `updateManyAndReturn`), and nested `include` blocks while retaining all other scalar fields and relations. `omit` must be an object mapping field names to booleans (arrays and non-object values are rejected), unknown field names are rejected, and `select` and `omit` cannot be combined on the same level. SQL queries prune omitted columns from the column list while preserving join keys needed by active includes.
 
 ```typescript
 const safeUsers = await db.user.findMany({
@@ -232,6 +252,33 @@ const promotedUsers = await db.user.updateManyAndReturn({
   select: { id: true, email: true, role: true },
 });
 ```
+
+## Returning Batch Writes
+
+`createManyAndReturn` and `updateManyAndReturn` return the affected rows instead of only `{ count }`. Both accept `select`, `omit`, or `include` projections (with `select` and `omit` mutually exclusive):
+
+```typescript
+const created = await db.user.createManyAndReturn({
+  data: [
+    { email: 'a@example.com', role: 'member' },
+    { email: 'b@example.com', role: 'member' },
+  ],
+  skipDuplicates: true,
+  omit: { passwordHash: true },
+});
+
+const promoted = await db.user.updateManyAndReturn({
+  where: { role: 'member' },
+  data: { role: 'verified' },
+  include: { posts: true },
+});
+```
+
+Dialect behavior:
+- **PostgreSQL and SQLite** use batch `RETURNING *` on `INSERT`/`UPDATE`; `skipDuplicates` maps to `ON CONFLICT DO NOTHING` for returning inserts.
+- **SQL Server** uses `OUTPUT INSERTED.*` for `updateManyAndReturn` and for `createManyAndReturn` when `skipDuplicates` is off, falling back when a trigger table rejects the `OUTPUT` clause; `createManyAndReturn` with `skipDuplicates` processes rows individually.
+- **MySQL**, heterogeneous/paginated batches, and `createManyAndReturn` with nested relation writes fall back to per-row inserts (inside a PostgreSQL savepoint when skipping duplicates in a transaction). `updateManyAndReturn` rejects nested relation writes (`updateManyAndReturn does not support nested relation writes`) and takes a pre-update snapshot plus re-fetch on its fallback path.
+- **Google Sheets** implements both over in-memory create/update-many and reprojects the resulting rows.
 
 ## Complex Query Example
 
@@ -288,6 +335,11 @@ runtime-specific differences:
 | Filter | `where` object | `where` dict / dataclasses | `*WhereInput` (or SQL) | typed `*WhereInput` | typed `*WhereInput` | `An5Query.where` / `*Where` | query block / `*Where` | `Query(filter:)` / `*Where` |
 | Sort | `orderBy` | `order_by` | `*OrderByInput` | `*SortOrder` | `SortOrder` | `An5Query.orderBy` | `orderBy(...)` | `Query.orderBy` |
 | Paginate | `skip` / `take` | `skip` / `take` | `Skip` / `Take` | `Skip` / `Take` | `skip` / `take` | `skip` / `take` | `skip` / `take` | `skip` / `take` |
+| Cursor pagination | `cursor` / `skip` / `take` | `cursor` / `skip` / `take` | — | — | — | — | — | — |
+| Distinct | `distinct` | `distinct` | — | — | — | — | — | — |
+| Omit fields | `omit` | `omit` | — | — | — | — | — | — |
+| Strict lookup | `findFirstOrThrow` / `findUniqueOrThrow` | `find_first_or_throw` / `find_unique_or_throw` | — | — | — | — | — | — |
+| Returning batch writes | `createManyAndReturn` / `updateManyAndReturn` | `create_many_and_return` / `update_many_and_return` | — | — | — | — | — | — |
 | Select columns | `select` | `select` | `Select` | `Select` | `select` | `select` | `select` | `select` |
 | Load relations | `include` | `include` | `Include` | `Include` | `include` | `include` | `include` | `include` |
 | Aggregate | `aggregate` | `aggregate` | `Aggregate` | `Aggregate` | `aggregate` | `aggregate` | `aggregate` | `aggregate` |
@@ -368,15 +420,20 @@ A few Python-specific details are worth knowing:
 - **Structured aggregates match TypeScript.** `aggregate()` returns nested dicts such
   as `stats["_count"]["_all"]` and `stats["_sum"]["total"]`, and `group_by()` returns
   nested `_sum`/`_avg`/`_min`/`_max` dicts alongside scalar `_count` (or a dict with
-  `_all` plus per-field keys when `_count` is a list/dict).
-- **`find_many` requires `take` to apply `skip`.** Always pass `take` when paging
-  `find_many`; `group_by` supports `skip` on its own as well as `skip` + `take`.
+  `_all` plus per-field keys when `_count` is a list/dict). Aggregate selectors accept
+  a field name string, a list of field names, or a boolean dict (`_count` uses
+  `True`/`"_all"`, a list, or a boolean dict for per-field counts), with schema
+  field names and `snake_case` aliases resolved through metadata.
+- **`find_many` supports skip-only pagination.** `skip` applies with or without `take`
+  (PostgreSQL `LIMIT ALL OFFSET`, MySQL `LIMIT 18446744073709551615 OFFSET`, SQLite
+  `LIMIT -1 OFFSET`, and SQL Server `OFFSET ... ROWS`); `group_by` supports `skip` on
+  its own as well as `skip` + `take`.
 - **Both schema names and `snake_case` aliases work.** `createdAt`/`created_at`,
   `startsWith`/`starts_with`, and `notIn`/`not_in` (plus `mode="insensitive"`) are
   resolved through generated metadata. Unknown field or operator keys raise `ValueError`.
 - **Field exclusion with `omit` and generated `*Omit` dataclasses.** Pass `omit={"password_hash": True}` or `UserOmit(password_hash=True)` on `find_many`/`find_first`/`find_unique`/`create`/`update`/`upsert`/`delete` and nested `include` entries to strip sensitive scalar fields cleanly (mutually exclusive with `select`).
 - **Strict single-row lookups (`find_first_or_throw`, `find_unique_or_throw`).** Raise `An5NotFoundError` (`code = "P2025"`, exported from `an5_adapter` and generated clients) instead of returning `None` when no record matches.
-- **Returning batch writes (`create_many_and_return`, `update_many_and_return`).** Pass `CreateManyAndReturnArgs` / `UpdateManyAndReturnArgs` (or keyword arguments) with optional `skip_duplicates`, `select`, `omit`, and `include` to insert or update multiple rows and receive the resulting records directly (via native `RETURNING *` on PostgreSQL/SQLite, `OUTPUT INSERTED.*` with trigger fallback on SQL Server, and atomic pre-snapshot + re-fetch on MySQL).
+- **Returning batch writes (`create_many_and_return`, `update_many_and_return`).** Pass `CreateManyAndReturnArgs` / `UpdateManyAndReturnArgs` (or keyword arguments) with optional `skip_duplicates`, `select`, `omit`, and `include` to insert or update multiple rows and receive the resulting records directly (via native `RETURNING *` on PostgreSQL/SQLite, `OUTPUT INSERTED.*` with trigger fallback on SQL Server, and pre-update snapshot + re-fetch on MySQL). `create_many_and_return` handles nested relation writes through its per-row fallback; `update_many_and_return` rejects nested relation writes.
 - **Cursor-based pagination (`cursor`, `skip`, positive or negative `take`).** Pass `cursor={"id": last_id}, skip=1, take=10` (or negative `take` to page backward while preserving `order_by` order) on `find_many` and `find_first`.
 
 ```python
