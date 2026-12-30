@@ -32,8 +32,9 @@ const db = createAn5Adapter({
 | `$transaction(fn, options?)` | `Promise<T>` | Execute callback-style transaction; `options` accepts `isolationLevel` and `timeout` (ms). The array overload runs promises with `Promise.all` |
 | `$begin(options?)` | `Promise<An5AdapterTx>` | Start an interactive transaction with `$commit()`/`$rollback()`; accepts `isolationLevel` and `timeout` (ms) |
 | `exec(query, params?)` | `Promise<T[]>` | Execute SQL with a named parameter map |
+| `$queryRaw(query, ...values)` | `Promise<T[]>` | Execute a parameterized raw query using a tagged template literal or positional SQL |
 | `$queryRawUnsafe(query, ...values)` | `Promise<T[]>` | Execute a raw query with positional values and dialect-native placeholders |
-| `$executeRaw(query, ...values)` | `Promise<number>` | Execute a raw statement with positional values |
+| `$executeRaw(query, ...values)` | `Promise<number>` | Execute a raw statement using a tagged template literal or positional values |
 | `$executeRawUnsafe(query, ...values)` | `Promise<number>` | Alias of `$executeRaw` for positional values |
 | `$use(middleware)` | `this` | Register cross-cutting middleware (`{ model?, action, args, run }`) across table, view, transaction, and raw query calls (`use(fn)` in Python) |
 | `$on(event, cb)` / `$off(event, cb)` | `this` | Subscribe/unsubscribe telemetry callbacks for `'query'` (`{ timestamp, query, params?, duration, dialect }`) and `'error'` (`{ ..., error, message }`) events (`on`/`off` in Python) |
@@ -570,7 +571,7 @@ const result = await db.$executeRaw`
 `;
 ```
 
-On `@an5/adapters`, raw positional execution uses `$queryRawUnsafe`, `$executeRaw`, and `$executeRawUnsafe` with dialect-native placeholders: `$1`, `$2`, ... on PostgreSQL (a placeholder may be reused or referenced out of order) and `?` on SQLite and MySQL. Translation ignores placeholders inside SQL string literals, quoted/bracketed identifiers, `--`/`/* */` comments, and PostgreSQL dollar-quoted blocks. Transaction handles from `$transaction` callbacks and `$begin()` expose the same raw query and execute methods. Generated `An5Client` stubs also declare `$queryRaw`/`$executeRaw` template-tag methods.
+On `@an5/adapters`, `$queryRaw` and `$executeRaw` support both tagged template literals (binding interpolated values safely as `@p_0`, `@p_1`, ... parameters) and positional SQL strings (`$1`/`$2` on PostgreSQL with reuse/reordering, `?` on SQLite and MySQL, and `@p_N` on SQL Server and Google Sheets), alongside `$queryRawUnsafe` and `$executeRawUnsafe`. Positional translation ignores placeholders inside SQL string literals, quoted/bracketed identifiers, `--`/`/* */` comments, and PostgreSQL dollar-quoted blocks. Transaction handles from `$transaction` callbacks and `$begin()` expose the same `$queryRaw`/`$executeRaw` and `*Unsafe` methods, routed through registered `$use` middlewares and `$on('query' | 'error')` listeners. Generated `An5Client` stubs also declare `$queryRaw`/`$executeRaw` template-tag methods.
 
 Python's `query_raw` and `execute_raw` apply portable positional translation through `prepare_raw_query()`: PostgreSQL/MySQL translate `$N` (with reuse/out-of-order binding) and `?` to `%s`, while SQLite/SQL Server translate `$N` and `%s` to `?`. A query that already contains the dialect's native placeholder (`%s` on PostgreSQL/MySQL or `?` on SQLite/SQL Server) is left unchanged, and translation skips literals, comments, quoted identifiers, and PostgreSQL dollar-quoted blocks. When rewriting to `%s`, literal `%` characters outside driver placeholders are escaped.
 
@@ -658,7 +659,7 @@ const cfg = parseSheetsConnectionString('googlesheets://spreadsheetId;apiKey=...
 
 | Class | Description |
 |-------|-------------|
-| `An5Adapter` | Dialect-agnostic adapter (`exec`, `$queryRawUnsafe`, `$executeRaw`, `$executeRawUnsafe`, `table`, `view`, `$transaction`, `$begin`, `$connect`, `$disconnect`) |
+| `An5Adapter` | Dialect-agnostic adapter (`exec`, `$queryRaw`, `$queryRawUnsafe`, `$executeRaw`, `$executeRawUnsafe`, `table`, `view`, `$transaction`, `$begin`, `$use`, `$on`, `$off`, `$connect`, `$disconnect`) |
 | `An5SheetsAdapter` | Spreadsheet adapter. Adds `readRange`, `writeRange`, `appendRange`, `listSheets`, `deleteSheet` |
 | `SheetsTableClient<T>` | Typed table client over a sheet (`findMany`, `findFirst`, `findFirstOrThrow`, `findUnique`, `findUniqueOrThrow`, `create`, `createMany`, `createManyAndReturn`, `update`, `updateMany`, `updateManyAndReturn`, `delete`, `deleteMany`, `upsert`, `aggregate`, `groupBy`, `vectorSearch`, `clear`, `deleteAll`, …) |
 
