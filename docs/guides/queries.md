@@ -440,7 +440,11 @@ A few Python-specific details are worth knowing:
   its own as well as `skip` + `take`.
 - **Both schema names and `snake_case` aliases work.** `createdAt`/`created_at`,
   `startsWith`/`starts_with`, and `notIn`/`not_in` (plus `mode="insensitive"`) are
-  resolved through generated metadata. Unknown field or operator keys raise `ValueError`.
+  resolved through generated metadata. Compound `@@unique` keys (`tenantId_email` /
+  `tenant_id_email` and generated `*CompoundUniqueInput` dataclasses on `*WhereInput`)
+  and `snake_case` or `None` overlap mutations on `update()` automatically resolve
+  canonical columns and re-fetch the updated record. Unknown field or operator keys
+  raise `ValueError`.
 - **Field exclusion with `omit` and generated `*Omit` dataclasses.** Pass `omit={"password_hash": True}` or `UserOmit(password_hash=True)` on `find_many`/`find_first`/`find_unique`/`create`/`update`/`upsert`/`delete` and nested `include` entries to strip sensitive scalar fields cleanly (mutually exclusive with `select`).
 - **Strict single-row lookups (`find_first_or_throw`, `find_unique_or_throw`).** Raise `An5NotFoundError` (`code = "P2025"`, exported from `an5_adapter` and generated clients) instead of returning `None` when no record matches.
 - **Returning batch writes (`create_many_and_return`, `update_many_and_return`).** Pass `CreateManyAndReturnArgs` / `UpdateManyAndReturnArgs` (or keyword arguments) with optional `skip_duplicates`, `select`, `omit`, and `include` to insert or update multiple rows and receive the resulting records directly (via native `RETURNING *` on PostgreSQL/SQLite, `OUTPUT INSERTED.*` with trigger fallback on SQL Server, and pre-update snapshot + re-fetch on MySQL). `create_many_and_return` handles nested relation writes through its per-row fallback; `update_many_and_return` rejects nested relation writes.
