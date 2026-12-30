@@ -89,7 +89,7 @@ try {
 
 ## Nested Transactions
 
-Inner `$transaction` blocks automatically map to savepoints on supported engines:
+Inner `$transaction` and `$begin()` blocks on `An5AdapterTx` map automatically to SQL savepoints across PostgreSQL, MySQL, SQLite (`SAVEPOINT` / `ROLLBACK TO SAVEPOINT` / `RELEASE SAVEPOINT`), and SQL Server (`SAVE TRANSACTION` / `ROLLBACK TRANSACTION`). An error inside a nested block rolls back only that savepoint so the outer transaction can catch the error and continue cleanly (including recovering from PostgreSQL aborted-subtransaction `25P02` errors); nested blocks support `timeout` but reject changing `isolationLevel` mid-transaction:
 
 ```typescript
 await db.$transaction(async (tx) => {
@@ -102,6 +102,15 @@ await db.$transaction(async (tx) => {
       data: { userId: user.id, total: 100 }
     });
   });
+
+  // Or interactively with tx.$begin()
+  const sp = await tx.$begin();
+  try {
+    await sp.order.create({ data: { userId: user.id, total: 50 } });
+    await sp.$commit();
+  } catch (error) {
+    await sp.$rollback();
+  }
 });
 ```
 
