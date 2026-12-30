@@ -105,6 +105,32 @@ await db.$transaction(async (tx) => {
 });
 ```
 
+## Isolation Levels & Timeouts
+
+Pass `{ isolationLevel, timeout }` to `$transaction(fn, options)` or `$begin(options)` (`timeout` in milliseconds):
+
+```typescript
+const user = await db.$transaction(
+  async (tx) => tx.user.create({ data: { email: 'iso@example.com', name: 'Iso' } }),
+  { isolationLevel: 'Serializable', timeout: 5000 }
+);
+
+const tx = await db.$begin({ isolationLevel: 'ReadCommitted' });
+try {
+  await tx.user.update({ where: { id: user.id }, data: { name: 'Committed' } });
+  await tx.$commit();
+} catch (error) {
+  await tx.$rollback();
+  throw error;
+}
+```
+
+Supported `TransactionIsolationLevel` values depend on the provider:
+- **PostgreSQL & MySQL**: `'ReadUncommitted'`, `'ReadCommitted'`, `'RepeatableRead'`, `'Serializable'` (`'Snapshot'` is rejected). PostgreSQL uses transaction-local `SET TRANSACTION ISOLATION LEVEL` and `SET LOCAL statement_timeout`; MySQL issues `SET TRANSACTION ISOLATION LEVEL` before starting the transaction so pooled session state is never mutated.
+- **SQL Server (`mssql`)**: `'ReadUncommitted'`, `'ReadCommitted'`, `'RepeatableRead'`, `'Serializable'`, and `'Snapshot'` via `sql.ISOLATION_LEVEL`.
+- **SQLite**: `'Serializable'` (default) and `'ReadUncommitted'` (toggles `PRAGMA read_uncommitted` for the transaction and restores it on commit or rollback); `'ReadCommitted'`, `'RepeatableRead'`, and `'Snapshot'` are rejected.
+- In `$transaction(fn, { timeout })`, exceeding `timeout` aborts the transaction handle, rolls back automatically, and rejects with a timeout error.
+
 {% when 'python' %}
 ## Basic Transaction (Callback)
 
@@ -148,9 +174,9 @@ except RuntimeError as err:
     print(f"Transaction safely rolled back: {err}")
 ```
 
-### Client Lifecycle, Pooling, and Nested Transactions
+### Client Lifecycle, Pooling, Isolation Levels, and Timeouts
 
-Generated `An5Client(connection_string=..., sqlite_vec=..., vector_strategy=..., pool_min=1, pool_max=10, connection_timeout=...)` and `create_an5_adapter()` accept the same pool/vector options, and both expose `close()` plus `with ... as db:` context-manager cleanup. On PostgreSQL the adapter lazily creates a thread-safe `psycopg2.pool.ThreadedConnectionPool`, binds each transaction to its thread-local connection, and evicts broken sockets. `db.view(name)` (or `db.adapter.view(name)`) returns a read-only `ViewClient`. A nested `transaction()` inside an active transaction raises `RuntimeError` rather than flattening into the outer transaction.
+Generated `An5Client(connection_string=..., sqlite_vec=..., vector_strategy=..., pool_min=1, pool_max=10, connection_timeout=...)` and `create_an5_adapter()` accept the same pool/vector options, and both expose `close()` plus `with ... as db:` context-manager cleanup. Pass `isolation_level` (`"ReadUncommitted"`, `"ReadCommitted"`, `"RepeatableRead"`, `"Serializable"`, or `"Snapshot"` on SQL Server) and `timeout` (positive seconds) to `db.transaction(fn, isolation_level=..., timeout=...)`: PostgreSQL applies transaction-local `SET TRANSACTION ISOLATION LEVEL` and `SET LOCAL statement_timeout`, MySQL issues `SET TRANSACTION ISOLATION LEVEL` prior to entering non-autocommit mode, SQL Server issues `SET TRANSACTION ISOLATION LEVEL`, SQLite toggles and restores `PRAGMA read_uncommitted` (`"Serializable"` and `"ReadUncommitted"` only), and exceeding `timeout` raises `TimeoutError` and rolls back before commit. On PostgreSQL the adapter lazily creates a thread-safe `psycopg2.pool.ThreadedConnectionPool`, binds each transaction to its thread-local connection, and evicts broken sockets. `db.view(name)` (or `db.adapter.view(name)`) returns a read-only `ViewClient`. A nested `transaction()` inside an active transaction raises `RuntimeError` rather than flattening into the outer transaction.
 
 {% when 'dotnet' %}
 ## Scoped Transaction in C#
