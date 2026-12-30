@@ -68,6 +68,8 @@ const users = await db.user.findMany({
 });
 ```
 
+`contains`, `startsWith`, and `endsWith` escape literal `%` and `_` wildcards across PostgreSQL, MySQL, SQL Server, and SQLite (`ESCAPE '!'`, plus `[` on SQL Server and `\` protection on MySQL) so literal characters in user search strings match verbatim.
+
 ### Logical Operators
 
 ```typescript
