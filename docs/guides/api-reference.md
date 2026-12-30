@@ -61,7 +61,7 @@ db.model.findFirst(params: FindFirstArgs): Promise<Model | null>
 }
 ```
 
-`findFirstOrThrow(params?)` accepts the same arguments and throws `An5NotFoundError` (`code: 'P2025'`) when no row matches.
+`findFirstOrThrow(params?)` accepts the same arguments and throws `An5NotFoundError` (`code: 'P2025'`) when no row matches. Known SQL constraint and length errors across PostgreSQL, MySQL, SQL Server, and SQLite are normalized to `An5DatabaseError` (`P2002` unique violation, `P2003` foreign key violation, `P2011` `NOT NULL` violation, `P2000` value too long) with `driverCode`, `meta`, and `cause` in both TypeScript and Python (`An5DatabaseError` / `normalizeDatabaseError` / `normalize_database_error`).
 
 ### findMany
 
