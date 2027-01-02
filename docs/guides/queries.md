@@ -68,7 +68,7 @@ const users = await db.user.findMany({
 });
 ```
 
-`contains`, `startsWith`, and `endsWith` escape literal `%` and `_` wildcards across all eight adapter runtimes (TypeScript, Python, Go, Rust, .NET, Java, Kotlin, and Swift) with `ESCAPE '!'`, plus `[` on SQL Server and `\` detection on MySQL, so literal characters in user search strings match verbatim. Including `null`/`None` in `in` or `notIn` lists expands to SQL-safe `(... IN (...) OR col IS NULL)` and `(... NOT IN (...) AND col IS NOT NULL)` predicates across all eight adapter runtimes (TypeScript, Python, Go, Rust, .NET, Java, Kotlin, and Swift).
+`contains`, `startsWith`, and `endsWith` escape literal `%` and `_` wildcards across all eight adapter runtimes (TypeScript, Python, Go, Rust, .NET, Java, Kotlin, and Swift) with `ESCAPE '!'`, plus `[` on SQL Server and `\` detection on MySQL, so literal characters in user search strings match verbatim. With `mode: 'insensitive'`, all eight adapter runtimes emit native PostgreSQL `ILIKE` (with `ESCAPE '!'` when needed). Including `null`/`None` in `in` or `notIn` lists expands to SQL-safe `(... IN (...) OR col IS NULL)` and `(... NOT IN (...) AND col IS NOT NULL)` predicates across all eight adapter runtimes (verified by the shared 20-case `test/fixtures/query-semantics.json` contract).
 
 ### Logical Operators
 
