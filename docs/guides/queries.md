@@ -102,7 +102,7 @@ const users = await db.user.findMany({
 });
 ```
 
-In TypeScript (`An5.SortOrderInput`) and Python (`SortOrderInput` or `{"sort": "desc", "nulls": "last"}`), nullable fields accept `{ sort: 'asc' | 'desc', nulls?: 'first' | 'last' }`. PostgreSQL and SQLite emit native `NULLS FIRST` / `NULLS LAST`, MySQL and SQL Server use `CASE WHEN ... IS NULL` prefix ordering, and Google Sheets enforces the requested null position in memory across `findMany`, `cursor`, `include`, and `groupBy`.
+All eight adapter runtimes accept `{ sort: 'asc' | 'desc', nulls?: 'first' | 'last' }` for nullable fields—via `An5.SortOrderInput` (TypeScript), `SortOrderInput` / `{"sort": "desc", "nulls": "last"}` (Python), `orderBy(column, direction, nulls)` on `An5Query`/`An5GroupBy` (Java), `orderBy(column, Sort.DESC, Nulls.LAST)` on `QueryBuilder`/`AggregateBuilder` (Kotlin), `orderBy(_:_:nulls:)` with `NullsOrder.first`/`.last` on `Query`/`Aggregate` (Swift), and map-form sort specs in Go, Rust, and .NET. PostgreSQL and SQLite emit native `NULLS FIRST` / `NULLS LAST`, MySQL and SQL Server use `CASE WHEN ... IS NULL` prefix ordering, and Google Sheets enforces the requested null position in memory across `findMany`, `cursor`, `include`, and `groupBy`.
 
 ## Distinct
 
